@@ -232,6 +232,8 @@ section{padding-block:48px 8px}
 .rows .logo.sq img{max-height:22px; max-width:22px}
 .rows b{font-weight:600}
 .rows .s{color:var(--muted)}
+.rows.plain a{text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:3px}
+.rows.plain a:hover{text-decoration-color:currentColor}
 .rows .y{color:var(--faint); font-size:13px; white-space:nowrap; font-variant-numeric:tabular-nums}
 
 footer{border-top:1px solid var(--line); margin-top:44px; padding-block:22px 36px; color:var(--faint); font-size:13px}
@@ -371,6 +373,7 @@ footer .wrap{display:flex; justify-content:space-between; gap:12px; flex-wrap:wr
         <div>
           <h3 class="sub">Service</h3>
           <ul class="rows plain">
+            <li><span>Co-organizer, <a href="https://science-of-eval.github.io/">ICLR’27 Workshop on the Science of Evaluation</a></span><span class="y">2027</span></li>
             <li><span><span class="award">Top Reviewer</span>NeurIPS’25</span><span class="y">2025</span></li>
             <li><span><span class="award">Gold Reviewer</span>ICML’26</span><span class="y">2026</span></li>
             <li><span class="s">Reviewer for NeurIPS, ICLR, ICML, CVPR, ECCV, ACM MM, and TMLR</span><span class="y"></span></li>
@@ -421,6 +424,8 @@ const GH_FORKS_FALLBACK = { "liberomax/libero-max":28, "yunbeizhang/mm-plan":9 }
 
 /* News, newest first (the box scrolls) */
 const NEWS = [
+  ["Dec ’26", "Two papers accepted to <span class='v'>ICLR 2027</span>: <a href='https://liberomax.github.io/'>LIBERO-MAX</a> and <a href='https://simplearm.github.io/'>SimpleARM</a>."],
+  ["Dec ’26", "Co-organizing <a href='https://science-of-eval.github.io/'>SciEval</a>, the 1st Workshop on the Science of Evaluation, at <span class='v'>ICLR 2027</span>."],
   ["Nov ’26", "<a href='https://robolivemem.github.io/'>RoboLiveMem</a> accepted to <span class='v'>CoRL 2026 Late Breaking Results</span>."],
   ["Oct ’26", "<a href='https://simplearm.github.io/'>SimpleARM</a> accepted to the <span class='v'>CoRL’26 Workshop on Memory for Robot Foundation Models (RoboMem)</span>."],
   ["Oct ’26", "<a href='https://arxiv.org/pdf/2605.23950'>Stop Comparing LLM Agents Without Disclosing the Harness</a> featured in the <span class='v'>State of AI Report 2026</span>."],
@@ -493,7 +498,7 @@ const ROBO_LIVE_MEM = {
    for pending links. at: internship where the work was done. */
 const FEATURED = [
   { title:"LIBERO-MAX: Do Robot Policies Adapt When the World Changes?",
-    venue:"NeurIPS’26 Robotics World Modeling Workshop", aw:"Oral",
+    venue:"ICLR’27", aw:"Oral · NeurIPS’26 RWM Workshop",
     blurb:"A benchmark that changes the world mid-task. Fourteen robot policies lose 11–26 points of success.",
     media:"assets/img/pubs/libero-max.webp", video:"libero-max",
     project:"https://liberomax.github.io/", pdf:"https://arxiv.org/pdf/2609.36518", repo:"liberomax/LIBERO-MAX", forks:true },
@@ -579,7 +584,7 @@ const PUBS = [
   { ...ROBO_LIVE_MEM, t:"evolve", first:true },
   { ...ROBO_THINK, t:"evolve", first:true },
   { ...ROBO_ADA, t:"evolve", first:true },
-  { t:"evolve", first:true, aw:"Oral", venue:"NeurIPS’26 RWM Workshop",
+  { t:"evolve", first:true, aw:"NeurIPSW’26 Oral", venue:"ICLR’27",
     title:"LIBERO-MAX: Do Robot Policies Adapt When the World Changes?",
     img:"assets/img/pubs/libero-max.webp", video:"libero-max",
     project:"https://liberomax.github.io/", pdf:"https://arxiv.org/pdf/2609.36518", repo:"liberomax/LIBERO-MAX",
@@ -615,7 +620,7 @@ const PUBS = [
     title:"Safety Must Survive Self-Improvement: Why Failures Persist and How Agents Recover",
     img:"assets/img/pubs/rsi-safety.webp", video:"rsi-safety",
     project:"https://rsi-safety.github.io/", pdf:"https://arxiv.org/pdf/2610.01073", repo:"rsi-safety/RSI-Safety" },
-  { t:"evolve", first:true, venue:"CoRL’26 RoboMem Workshop",
+  { t:"evolve", first:true, venue:"ICLR’27",
     title:"SimpleARM: Simple Agentic Memory for Generalist Robot Policies",
     img:"assets/img/pubs/simplearm.webp", video:"simplearm",
     project:"https://simplearm.github.io/", pdf:"https://arxiv.org/pdf/2609.36595", repo:"simplearm/SimpleARM" },
