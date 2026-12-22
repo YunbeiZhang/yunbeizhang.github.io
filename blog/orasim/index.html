@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Fine-tuning Ora on LIBERO · Yunbei Zhang</title>
-<meta name="description" content="We fine-tuned Amazon FAR's 9B Ora on LIBERO: 96.5% on the standard benchmark, 60.4% in LIBERO-MAX's perturbed scenes, and 46.9% when the scene changes during the task.">
-<meta property="og:title" content="Fine-tuning Ora on LIBERO">
-<meta property="og:description" content="96.5% on LIBERO, 46.9% when the world changes during the task.">
+<title>OraSim: From 0% to 96.5% in Simulation with a 9B Robot Model · Yunbei Zhang</title>
+<meta name="description" content="OraSim adapts Amazon FAR's 9B Ora to simulation benchmarks, with open code, checkpoints and training curves. On LIBERO it goes from 0% to 96.5%; when the scene changes mid-task, it falls to 46.9%.">
+<meta property="og:title" content="OraSim: From 0% to 96.5% in Simulation with a 9B Robot Model">
+<meta property="og:description" content="Open code, checkpoints and training curves for Ora in simulation. 96.5% on LIBERO; 46.9% when the world changes mid-task.">
 <meta property="og:image" content="https://yunbeizhang.github.io/blog/orasim/assets/fig_overview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -71,18 +71,19 @@ footer{margin-top:60px; padding-top:18px; border-top:1px solid var(--line); font
 <main>
 <div class="crumb"><a href="https://yunbeizhang.github.io/#blog">Blog</a> › OraSim</div>
 <div class="date">Dec 22, 2026</div>
-<h1>Fine-tuning Ora on LIBERO</h1>
-<p class="dek">Amazon FAR's 9B Ora, fine-tuned on LIBERO, solves 96.5% of the benchmark. In LIBERO-MAX's perturbed scenes it solves 60.4%,
-and 46.9% when the scene changes during the task.</p>
+<h1>OraSim: From 0% to 96.5% in Simulation with a 9B Robot Model</h1>
+<p class="dek">OraSim brings Amazon FAR's Ora, a 9B vision-language-action model, to simulation benchmarks, with open code, checkpoints
+and training curves. On LIBERO, a few changes to how it is fine-tuned take it from 0% to 96.5%. When the scene changes in the middle of a
+task, it falls to 46.9%.</p>
 <div class="by"><span class="av">YZ</span><span>By <a href="https://yunbeizhang.github.io/">Yunbei Zhang</a></span></div>
 <div class="chips">
   <a href="https://github.com/yunbeiz/OraSim">Code</a>
-  <a href="https://huggingface.co/OraSim/ora_libero">Model: OraSim/ora_libero</a>
-  <a href="https://huggingface.co/OraSim/ora_libero_codec">Action codec</a>
+  <a href="https://huggingface.co/OraSim">Models</a>
+  <a href="https://wandb.ai/yunbei-zhang/OraSim">Training curves (W&amp;B)</a>
 </div>
 
 <nav class="toc" id="toc">
-  <a href="#intro">Introduction</a><a href="#method">How we fine-tuned</a><a href="#libero">Results on LIBERO</a><a href="#max">When the world changes</a><a href="#takeaways">Takeaways</a>
+  <a href="#intro">Introduction</a><a href="#method">How we fine-tuned</a><a href="#libero">Results on LIBERO</a><a href="#max">When the world changes</a><a href="#takeaways">Takeaways</a><a href="#resources">Code and models</a>
 </nav>
 
 <div class="card hero">
@@ -106,9 +107,12 @@ and 46.9% when the scene changes during the task.</p>
 <p><a href="https://github.com/amazon-far/Ora">Ora</a> is Amazon FAR's 9B vision-language-action model, built on Qwen3.5-9B. It runs an episode as
 a conversation: at each step it reads the cameras and the robot state, and writes either text or a chunk of action tokens. The release
 drives one robot, a bimanual YAM station, and does not transfer to LIBERO by itself: it solves none of 200 LIBERO episodes.</p>
-<p>We fine-tuned it on LIBERO and released the checkpoint as a standard LeRobot policy. It reaches 96.5% on the 2,000 episodes of the
-standard protocol. Then we tested it on <a href="https://liberomax.github.io/">LIBERO-MAX</a>, where
-scenes differ from training and can change in the middle of a task. There it does much worse, and it barely adapts when an object moves.</p>
+<p>OraSim is our effort to make Ora a strong, open baseline on the simulation benchmarks that robot learning is measured on. For each
+benchmark we release the code, a checkpoint that loads as a standard LeRobot policy, and its training curves. LIBERO is the first.</p>
+<p>Two findings so far. First, Ora adapts well: with a codec for the new robot, one step per conversation and averaged samples, it reaches
+96.5% on the 2,000 episodes of LIBERO. Second, that number says little about robustness. On <a href="https://liberomax.github.io/">LIBERO-MAX</a>,
+whose scenes differ from training and can change in the middle of a task, the same model solves 60.4%, and when an object moves during the
+episode it rarely recovers.</p>
 
 <h2 id="method">How we fine-tuned</h2>
 <p>Three changes to Ora's default fine-tuning recipe made the difference.</p>
@@ -186,17 +190,27 @@ from 62% to 13%, and when the receptacle moves, from 63% to 30%.</p>
 
 <h2 id="takeaways">Takeaways</h2>
 <ul class="take">
-  <li><b>Ora fine-tunes well on LIBERO</b>, once the action codec fits the robot and each step is trained as its own conversation:
-    from 0% to 96.5%.</li>
-  <li><b>LIBERO scores overstate robustness.</b> The same model solves 60.4% in LIBERO-MAX's unfamiliar scenes.</li>
-  <li><b>It does not adapt to changes during the task.</b> Moving the target object mid-episode drops success to 13%. Closing this gap
-    probably needs more than a better LIBERO fine-tune.</li>
+  <li><b>A 9B generalist adapts to a new robot quickly, if the fine-tuning fits it.</b> A codec trained on the new robot's actions, one
+    step per conversation, and averaged samples took Ora from 0% to 96.5% on LIBERO.</li>
+  <li><b>Benchmark scores overstate robustness.</b> The same model solves 60.4% once the scenes differ from training.</li>
+  <li><b>It does not yet react to a changing world.</b> When the target object moves mid-episode, success falls from 62% to 13%. Closing
+    this gap probably needs more than a better fine-tune.</li>
 </ul>
 
+<h2 id="resources">Code, models and curves</h2>
+<table>
+  <tr><th>What</th><th>Where</th></tr>
+  <tr><td>Code: training, codecs, evaluation on LIBERO, LIBERO-MAX, LIBERO-PRO and LIBERO-Plus</td><td><a href="https://github.com/yunbeiz/OraSim">github.com/yunbeiz/OraSim</a></td></tr>
+  <tr><td>Checkpoint, a standard LeRobot <code>ora</code> policy</td><td><a href="https://huggingface.co/OraSim/ora_libero">OraSim/ora_libero</a></td></tr>
+  <tr><td>Action codec, for further fine-tuning</td><td><a href="https://huggingface.co/OraSim/ora_libero_codec">OraSim/ora_libero_codec</a></td></tr>
+  <tr><td>Training curves of the released and the LoRA runs</td><td><a href="https://wandb.ai/yunbei-zhang/OraSim">wandb.ai/yunbei-zhang/OraSim</a></td></tr>
+</table>
+<pre>from lerobot.policies.ora.modeling_ora import OraPolicy
+policy = OraPolicy.from_pretrained("OraSim/ora_libero")</pre>
+
 <footer>
-  <p>Code, configs and evaluation: <a href="https://github.com/yunbeiz/OraSim">github.com/yunbeiz/OraSim</a>. Checkpoint:
-  <a href="https://huggingface.co/OraSim/ora_libero">OraSim/ora_libero</a>. Ora is by <a href="https://ora-omni.github.io">Amazon FAR</a>; we used
-  the LeRobot implementation (<a href="https://github.com/huggingface/lerobot/pull/5763">huggingface/lerobot#5763</a>).</p>
+  <p>Ora is by <a href="https://ora-omni.github.io">Amazon FAR</a>; we used the LeRobot implementation
+  (<a href="https://github.com/huggingface/lerobot/pull/5763">huggingface/lerobot#5763</a>).</p>
 <pre>@misc{zhang2026orasim,
   title  = {OraSim: Fine-tuning Ora on Simulation Benchmarks},
   author = {Zhang, Yunbei},

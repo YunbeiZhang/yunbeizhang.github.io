@@ -435,7 +435,7 @@ const GH_FORKS_FALLBACK = { "liberomax/libero-max":28, "yunbeiz/mm-plan":9 };
 
 /* News, newest first (the box scrolls) */
 const NEWS = [
-  ["Dec ’26", "New blog: <a href='https://yunbeizhang.github.io/blog/orasim/'>Fine-tuning Ora on LIBERO</a>. Amazon FAR’s Ora reaches <span class='v'>96.5%</span> on LIBERO, but not when the world changes mid-task. Code and checkpoints: <a href='https://github.com/yunbeiz/OraSim'>OraSim</a>."],
+  ["Dec ’26", "New blog: <a href='https://yunbeizhang.github.io/blog/orasim/'>OraSim</a> brings Amazon FAR’s 9B Ora to simulation benchmarks: <span class='v'>0% → 96.5%</span> on LIBERO, with open code, checkpoints and training curves."],
   ["Dec ’26", "Two papers accepted to <span class='v'>ICLR 2027</span>: <a href='https://liberomax.github.io/'>LIBERO-MAX</a> and <a href='https://simplearm.github.io/'>SimpleARM</a>."],
   ["Dec ’26", "Co-organizing <a href='https://science-of-eval.github.io/'>SciEval</a>, the 1st Workshop on the Science of Evaluation, at <span class='v'>ICLR 2027</span>."],
   ["Dec ’26", "<a href='https://arxiv.org/pdf/2609.39142'>When Can Text Replace Vision?</a> covered by <span class='v'>Primary</span>."],
@@ -886,9 +886,9 @@ showTab(firstTopic);
 const PRINT_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h9v9a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1zM11.5 6h2v6.5a1 1 0 0 1-2 0M4.5 6h5M4.5 8.5h5M4.5 11h3"/></svg>';
 /* Blog posts, newest first */
 const BLOG = [
-  { title:"Fine-tuning Ora on LIBERO", url:"https://yunbeizhang.github.io/blog/orasim/", date:"Dec 2026",
-    blurb:"Amazon FAR’s 9B Ora, fine-tuned on LIBERO, solves 96.5% of the benchmark, 60.4% in LIBERO-MAX’s unfamiliar scenes, and 46.9% when the scene changes during the task.",
-    links:[["Code", "https://github.com/yunbeiz/OraSim"], ["Models", "https://huggingface.co/OraSim"]] },
+  { title:"OraSim: From 0% to 96.5% in Simulation with a 9B Robot Model", url:"https://yunbeizhang.github.io/blog/orasim/", date:"Dec 2026",
+    blurb:"Bringing Amazon FAR’s Ora to simulation benchmarks. On LIBERO it goes from 0% to 96.5%; when the scene changes mid-task, it falls to 46.9%.",
+    links:[["Code", "https://github.com/yunbeiz/OraSim"], ["Models", "https://huggingface.co/OraSim"], ["W&B", "https://wandb.ai/yunbei-zhang/OraSim"]] },
 ];
 const PEN_ICON = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3z"/><path d="M9 4l3 3"/></svg>`;
 $("#blogList").innerHTML = BLOG.map(b => `
