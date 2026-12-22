@@ -208,11 +208,11 @@ trained on rather than finding the objects where they are.</p>
 <h2 id="max">When the world changes</h2>
 <p>LIBERO-Plus and LIBERO-PRO change the scene before the episode starts. <a href="https://liberomax.github.io/">LIBERO-MAX</a> also
 changes it during the episode. Its cases come from LIBERO-Plus and LIBERO-PRO, and each case is run twice: once as it is (<b>Base</b>)
-and once with a change in the middle of the task (<b>Dynamic</b>). We first ran its 800-case Lite set with both fine-tunes, then all
-8,000 cases with the released model.</p>
-<div class="card"><img src="assets/fig_overview.svg" alt="Success on LIBERO, LIBERO-MAX Lite Base and Dynamic"></div>
-<p class="cap"><b>Figure 6.</b> LIBERO cannot tell the two fine-tunes apart (95.8 vs 96.5); LIBERO-MAX Lite can (42.2 vs 60.4). Both lose
-another 12 to 14 points when the scene changes during the task.</p>
+and once with a change in the middle of the task (<b>Dynamic</b>). We first compared both fine-tunes on 800 of its LIBERO-PRO-derived
+cases (the benchmark's model-comparison set), then ran all 8,000 cases with the released model.</p>
+<div class="card"><img src="assets/fig_overview.svg" alt="Success on LIBERO and on 800 LIBERO-PRO-derived LIBERO-MAX cases, Base and Dynamic"></div>
+<p class="cap"><b>Figure 6.</b> LIBERO cannot tell the two fine-tunes apart (95.8 vs 96.5); 800 LIBERO-PRO-derived LIBERO-MAX cases can
+(42.2 vs 60.4). Both lose another 12 to 14 points when the scene changes during the task.</p>
 <p>On all 8,000 cases the released model scores 69.0% Base and 52.9% Dynamic. Base sits above LIBERO-PRO's average because 5,600 of the
 cases come from LIBERO-Plus scenes, where Base is 67 to 84%; the cases built from LIBERO-PRO's changed positions and robot poses stay at
 0 to 6%, as on LIBERO-PRO itself. The drop from Base to Dynamic depends on what changes (Figure 7). Changes of appearance, such as
@@ -220,7 +220,8 @@ lighting, visual theme, camera pose or an obstacle, cost at most about 5 points.
 target object moves during the episode, success falls from 71.1% to 22.0%, and when the receptacle moves, from 75.1% to 33.7%.</p>
 <div class="card"><img src="assets/fig_max_events.svg" alt="LIBERO-MAX Base and Dynamic success per event, 8,000 cases"></div>
 <p class="cap"><b>Figure 7.</b> LIBERO-MAX per event for the released model, 1,000 cases each. In 674 of the 8,000 cases the episode ended
-before the change was triggered; they are counted, as in LIBERO-MAX's own summary.</p>
+before the change was triggered; they are counted, as in LIBERO-MAX's own summary. On the benchmark's 800-case Lite split, the same run
+scores 68.6% Base and 52.6% Dynamic.</p>
 
 <h2 id="takeaways">Takeaways</h2>
 <ul class="take">
