@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>OraSim: From 0% to 96.5% in Simulation with a 9B Robot Model · Yunbei Zhang</title>
-<meta name="description" content="OraSim adapts Amazon FAR's 9B Ora to simulation benchmarks, with open code, checkpoints and training curves. On LIBERO it goes from 0% to 96.5%; when the scene changes mid-task, it falls to 46.9%.">
-<meta property="og:title" content="OraSim: From 0% to 96.5% in Simulation with a 9B Robot Model">
-<meta property="og:description" content="Open code, checkpoints and training curves for Ora in simulation. 96.5% on LIBERO; 46.9% when the world changes mid-task.">
+<title>OraSim: Fine-tuning a Real-Time Robot Model for Simulation Benchmarks · Yunbei Zhang</title>
+<meta name="description" content="We fine-tuned Amazon FAR's real-time 9B Ora on LIBERO and release the code, checkpoints and training curves. 96.5% on LIBERO; 46.9% when the scene changes mid-task.">
+<meta property="og:title" content="OraSim: Fine-tuning a Real-Time Robot Model for Simulation Benchmarks">
+<meta property="og:description" content="96.5% on LIBERO, after giving up the long context; 13% when the target moves mid-task.">
 <meta property="og:image" content="https://yunbeizhang.github.io/blog/orasim/assets/fig_overview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -57,7 +57,7 @@ code{font:14px var(--mono); background:#f5f5f4; padding:1px 5px; border-radius:4
 .vids figcaption{font-size:12px; line-height:1.35; color:var(--sub); margin-top:6px}
 .vids figcaption b{display:block; color:var(--fg); font-weight:600}
 ul.take{padding-left:20px; margin:0} ul.take li{margin:0 0 12px}
-table{border-collapse:collapse; width:100%; font-size:14.5px; margin:6px 0 4px}
+table{border-collapse:collapse; width:100%; font-size:14.5px; margin:6px 0 20px}
 th,td{padding:8px 10px; border-bottom:1px solid var(--line); text-align:left}
 th{font-weight:600; color:var(--sub); font-size:13px}
 td.n,th.n{text-align:right; font-family:var(--mono); font-size:13.5px}
@@ -71,10 +71,10 @@ footer{margin-top:60px; padding-top:18px; border-top:1px solid var(--line); font
 <main>
 <div class="crumb"><a href="https://yunbeizhang.github.io/#blog">Blog</a> › OraSim</div>
 <div class="date">Dec 22, 2026</div>
-<h1>OraSim: From 0% to 96.5% in Simulation with a 9B Robot Model</h1>
-<p class="dek">OraSim brings Amazon FAR's Ora, a 9B vision-language-action model, to simulation benchmarks, with open code, checkpoints
-and training curves. On LIBERO, a few changes to how it is fine-tuned take it from 0% to 96.5%. When the scene changes in the middle of a
-task, it falls to 46.9%.</p>
+<h1>OraSim: Fine-tuning a Real-Time Robot Model for Simulation Benchmarks</h1>
+<p class="dek">Ora is Amazon FAR's 9B robot model, built to act in real time with a whole episode in context. We fine-tuned it on LIBERO
+and release the code, checkpoints and training curves. It reaches 96.5%, but only after giving up its long context, and it rarely
+recovers when an object moves during the task.</p>
 <div class="by"><span class="av">YZ</span><span>By <a href="https://yunbeizhang.github.io/">Yunbei Zhang</a></span></div>
 <div class="chips">
   <a href="https://github.com/yunbeiz/OraSim">Code</a>
@@ -83,16 +83,16 @@ task, it falls to 46.9%.</p>
 </div>
 
 <nav class="toc" id="toc">
-  <a href="#intro">Introduction</a><a href="#method">How we fine-tuned</a><a href="#libero">Results on LIBERO</a><a href="#max">When the world changes</a><a href="#takeaways">Takeaways</a><a href="#resources">Code and models</a>
+  <a href="#why">Why Ora</a><a href="#method">How we fine-tuned</a><a href="#features">Ora's features on LIBERO</a><a href="#libero">Results</a><a href="#max">When the world changes</a><a href="#takeaways">Takeaways</a><a href="#resources">Code and models</a>
 </nav>
 
 <div class="card hero">
   <div class="head"><span class="title">OraSim / ora_libero</span><span class="label">Success rate, %</span></div>
   <div class="stats">
-    <div class="stat"><div class="k">Ora as released<br>LIBERO</div><div class="v">0<small>%</small></div></div>
-    <div class="stat or"><div class="k">Fine-tuned<br>LIBERO</div><div class="v">96.5<small>%</small></div></div>
-    <div class="stat"><div class="k">LIBERO-MAX Lite<br>Base</div><div class="v">60.4<small>%</small></div></div>
-    <div class="stat"><div class="k">LIBERO-MAX Lite<br>Dynamic</div><div class="v">46.9<small>%</small></div></div>
+    <div class="stat or"><div class="k">LIBERO<br>2,000 episodes</div><div class="v">96.5<small>%</small></div></div>
+    <div class="stat"><div class="k">LIBERO-MAX Lite<br>unfamiliar scenes</div><div class="v">60.4<small>%</small></div></div>
+    <div class="stat"><div class="k">…and a change<br>during the task</div><div class="v">46.9<small>%</small></div></div>
+    <div class="stat"><div class="k">…when the target<br>object moves</div><div class="v">13<small>%</small></div></div>
   </div>
   <div class="vids">
     <figure><video src="assets/rollouts/libero_spatial_0_0.mp4" autoplay muted loop playsinline></video><figcaption><b>Spatial</b>Pick up the black bowl between the plate and the ramekin and place it on the plate</figcaption></figure>
@@ -103,25 +103,23 @@ task, it falls to 46.9%.</p>
 </div>
 <p class="cap"><b>Figure 1.</b> The fine-tuned model on one task of each LIBERO suite, from the benchmark's fixed initial states, in real time.</p>
 
-<h2 id="intro">Introduction</h2>
-<p><a href="https://github.com/amazon-far/Ora">Ora</a> is Amazon FAR's 9B vision-language-action model, built on Qwen3.5-9B. It runs an episode as
-a conversation: at each step it reads the cameras and the robot state, and writes either text or a chunk of action tokens. The release
-drives one robot, a bimanual YAM station, and does not transfer to LIBERO by itself: it solves none of 200 LIBERO episodes.</p>
-<p>OraSim is our effort to make Ora a strong, open baseline on the simulation benchmarks that robot learning is measured on. For each
-benchmark we release the code, a checkpoint that loads as a standard LeRobot policy, and its training curves. LIBERO is the first.</p>
-<p>Two findings so far. First, Ora adapts well: with a codec for the new robot, one step per conversation and averaged samples, it reaches
-96.5% on the 2,000 episodes of LIBERO. Second, that number says little about robustness. On <a href="https://liberomax.github.io/">LIBERO-MAX</a>,
-whose scenes differ from training and can change in the middle of a task, the same model solves 60.4%, and when an object moves during the
-episode it rarely recovers.</p>
+<h2 id="why">Why Ora</h2>
+<p><a href="https://github.com/amazon-far/Ora">Ora</a> is not a typical vision-language-action model. Amazon FAR describes it as a "Realtime
+Omni Action Model": a 9B model that keeps an entire episode in one conversation (a 1M-token context, about 5 to 10 minutes of
+interaction), decides by itself when to reason in text and when to act, and controls a bimanual robot at 30 Hz within a 167 ms budget
+per step, hiding its reasoning behind execution. The release drives one robot, a bimanual YAM station, and has no fine-tuning recipe or
+benchmark scores yet.</p>
+<p>That raised two questions. How well does a model built this way do on the simulation benchmarks robot learning is measured on, once
+fine-tuned? And which of its distinctive features survive the fine-tuning? OraSim is our attempt to answer both, one benchmark at a time,
+with checkpoints anyone can load as standard LeRobot policies. LIBERO is the first.</p>
 
 <h2 id="method">How we fine-tuned</h2>
-<p>Three changes to Ora's default fine-tuning recipe made the difference.</p>
-<p><b>A codec for one arm.</b> Ora writes actions through a learned codec that turns a chunk of actions into a few tokens. The released codec
+<p><b>A codec for one arm.</b> Ora writes actions through a learned codec that turns a chunk of actions into a few tokens. Its codec
 encodes two arms' poses; replaying 100 LIBERO demonstrations through it, only 63 still succeed. A codec trained on LIBERO's own 7-D
 actions keeps 93 (94 with the recorded actions). We use one that writes 10 actions as 10 tokens.</p>
 <p><b>One step per conversation.</b> By default Ora trains on windows of four consecutive steps. On LIBERO's smooth demonstrations the model
 then learns to continue its previous chunk instead of looking at the images, and drifts in closed loop. Training every step as its own
-conversation fixes this (Figure 2), so the released checkpoint also starts a new conversation at every step.</p>
+conversation fixes this (Figure 2).</p>
 
 <div class="card">
 <svg viewBox="0 0 726 236" width="100%" font-family="Inter, sans-serif" font-size="12" role="img" aria-label="Four-step windows versus one step per conversation">
@@ -162,16 +160,31 @@ the previous chunk. Training each step on its own (task, current images and stat
 <p><b>Average several samples.</b> Discrete action tokens are easy to memorize: a quarter of a millimetre changes most codes, and validation
 loss starts rising after about 1,000 steps. At inference we draw 8 chunks at temperature 1.0, average them, and re-plan after every action.</p>
 <p>The released model is a full fine-tune of all 9B parameters on <a href="https://huggingface.co/datasets/lerobot/libero">lerobot/libero</a>
-(1,693 demonstrations) for 6,000 steps on 7 GPUs, with the weights of the last three checkpoints averaged. Figure 3 shows how each change
-moved the success rate.</p>
+(1,693 demonstrations) for 6,000 steps on 7 GPUs, with the weights of the last three checkpoints averaged. We also release a LoRA
+(rank 32) adapter trained the same way, which fits on 40 GB GPUs.</p>
 <div class="card"><img src="assets/fig_recipe.svg" alt="LIBERO success rate after each change to the recipe"></div>
 <p class="cap"><b>Figure 3.</b> LIBERO success rate after each change. Each row adds one change; the number of evaluation episodes is on the right.</p>
 
+<h2 id="features">What happened to Ora's features on LIBERO</h2>
+<table>
+  <tr><th>Ora's design</th><th>After fine-tuning on LIBERO</th></tr>
+  <tr><td><b>Whole episode in context</b></td><td>Hurt. With four steps in context, early training reached 4.5%; with one step, 71.0%. The released model starts a new
+    conversation at every step, so it keeps no memory of earlier steps.</td></tr>
+  <tr><td><b>Decides when to think</b></td><td>Not used. LIBERO's demonstrations have no reasoning text, so the model is only trained to act, and it never reasons
+    after fine-tuning.</td></tr>
+  <tr><td><b>Real-time control</b></td><td>Not with our best inference. On one A100 (40 GB) in plain PyTorch, a policy call takes about 0.55 s, whether it draws 1 chunk or 8. Executing a whole 10-action chunk (0.5 s of motion at LIBERO's 20 Hz) keeps close to real time but scores 87.5%; re-planning after every action scores 96.5% and runs about 10× slower than real time. Ora's release reaches 30 Hz with dedicated serving (SGLang or TensorRT-LLM) and an optional speculative drafter, which we did not use.</td></tr>
+  <tr><td><b>Action codec for its robot</b></td><td>Replaced. The bimanual codec loses a third of the demonstrations on LIBERO; a new codec on LIBERO's actions fixes it.</td></tr>
+</table>
+<p>In short, LIBERO rewards Ora as a strong image-to-action model, and none of the features that make it different. Benchmarks with
+long-horizon memory, language feedback or timing pressure would test them better.</p>
+
 <h2 id="libero">Results on LIBERO</h2>
-<p>On the standard protocol (50 fixed initial states for each of the 40 tasks), the released model averages 96.5%. A LoRA version of the
-same recipe gets 95.8%; the full fine-tune is better on the long-horizon LIBERO-10 suite (92.4 vs 90.2).</p>
+<p>On the standard protocol (50 fixed initial states for each of the 40 tasks), the released model averages 96.5%. Inference matters as
+much as training here: the same checkpoint with LeRobot's default sampling (one chunk at low temperature, all 10 actions executed)
+reaches 87.5% (400 episodes). Averaging 8 samples is almost free, since the 8 chunks share one pass over the images; re-planning after every action is what costs time.</p>
 <div class="card"><img src="assets/fig_libero.svg" alt="LIBERO success rate per suite for LoRA and the full fine-tune"></div>
-<p class="cap"><b>Figure 4.</b> Success rate per LIBERO suite, 500 episodes each. The hardest task is "put both moka pots on the stove" (35 of 50).</p>
+<p class="cap"><b>Figure 4.</b> Success rate per LIBERO suite, 500 episodes each. LoRA and the full fine-tune are within a point of each
+other except on the long-horizon LIBERO-10. The hardest task is "put both moka pots on the stove" (35 of 50).</p>
 
 <h2 id="max">When the world changes</h2>
 <p>LIBERO evaluates in the scenes the model was trained on. <a href="https://liberomax.github.io/">LIBERO-MAX</a> asks a harder question.
@@ -179,31 +192,32 @@ Its cases come from LIBERO-Plus and LIBERO-PRO, so the scenes already differ fro
 each case is run twice: once as it is (<b>Base</b>) and once with a change in the middle of the task (<b>Dynamic</b>). We ran its 800-case
 Lite set with the same inference.</p>
 <div class="card"><img src="assets/fig_overview.svg" alt="Success on LIBERO, LIBERO-MAX Lite Base and Dynamic"></div>
-<p class="cap"><b>Figure 5.</b> From LIBERO to LIBERO-MAX Lite. In unfamiliar scenes the released model drops from 96.5% to 60.4%, and a
-change during the task costs another 13.5 points. A higher LIBERO score helps (the LoRA model drops further), but does not close the gap.</p>
-
-<p>The drop depends on what changes (Figure 6). Changes of appearance, such as lighting, visual theme, camera pose or an obstacle,
-cost at most a few points. Changes the policy must react to cost the most: when the target object moves during the episode, success falls
+<p class="cap"><b>Figure 5.</b> LIBERO cannot tell the two fine-tunes apart (95.8 vs 96.5); LIBERO-MAX can (42.2 vs 60.4). Both lose
+another 12 to 14 points when the scene changes during the task.</p>
+<p>The drop depends on what changes (Figure 6). Changes of appearance, such as lighting, visual theme, camera pose or an obstacle, cost
+at most a few points. Changes the policy has to react to cost the most: when the target object moves during the episode, success falls
 from 62% to 13%, and when the receptacle moves, from 63% to 30%.</p>
 <div class="card"><img src="assets/fig_max_events.svg" alt="LIBERO-MAX Lite Base and Dynamic success per event"></div>
-<p class="cap"><b>Figure 6.</b> LIBERO-MAX Lite per event, 100 cases each. In 106 of the 800 cases the episode ended before the change was triggered.</p>
+<p class="cap"><b>Figure 6.</b> LIBERO-MAX Lite per event for the released model, 100 cases each. In 106 of the 800 cases the episode ended
+before the change was triggered.</p>
 
 <h2 id="takeaways">Takeaways</h2>
 <ul class="take">
-  <li><b>A 9B generalist adapts to a new robot quickly, if the fine-tuning fits it.</b> A codec trained on the new robot's actions, one
-    step per conversation, and averaged samples took Ora from 0% to 96.5% on LIBERO.</li>
-  <li><b>Benchmark scores overstate robustness.</b> The same model solves 60.4% once the scenes differ from training.</li>
-  <li><b>It does not yet react to a changing world.</b> When the target object moves mid-episode, success falls from 62% to 13%. Closing
-    this gap probably needs more than a better fine-tune.</li>
+  <li><b>Ora fine-tunes into a strong LIBERO policy</b> (96.5%), once the codec fits the robot and each step is trained as its own conversation.</li>
+  <li><b>Its distinctive features are not what LIBERO measures.</b> The fine-tuned model drops the episode-long context, never reasons, and its best
+    inference is far from real time.</li>
+  <li><b>In-distribution scores hide real differences.</b> LoRA and the full fine-tune tie on LIBERO but differ by 18 points in unfamiliar scenes.</li>
+  <li><b>It does not yet react to a changing world.</b> When the target object moves mid-episode, success falls from 62% to 13%.</li>
 </ul>
 
 <h2 id="resources">Code, models and curves</h2>
 <table>
   <tr><th>What</th><th>Where</th></tr>
   <tr><td>Code: training, codecs, evaluation on LIBERO, LIBERO-MAX, LIBERO-PRO and LIBERO-Plus</td><td><a href="https://github.com/yunbeiz/OraSim">github.com/yunbeiz/OraSim</a></td></tr>
-  <tr><td>Checkpoint, a standard LeRobot <code>ora</code> policy</td><td><a href="https://huggingface.co/OraSim/ora_libero">OraSim/ora_libero</a></td></tr>
+  <tr><td>Full fine-tune (released model), a standard LeRobot <code>ora</code> policy</td><td><a href="https://huggingface.co/OraSim/ora_libero">OraSim/ora_libero</a></td></tr>
+  <tr><td>LoRA r32 adapter over <code>lerobot/ora</code></td><td><a href="https://huggingface.co/OraSim/ora_libero_lora">OraSim/ora_libero_lora</a></td></tr>
   <tr><td>Action codec, for further fine-tuning</td><td><a href="https://huggingface.co/OraSim/ora_libero_codec">OraSim/ora_libero_codec</a></td></tr>
-  <tr><td>Training curves of the released and the LoRA runs</td><td><a href="https://wandb.ai/yunbei-zhang/OraSim">wandb.ai/yunbei-zhang/OraSim</a></td></tr>
+  <tr><td>Training curves of both runs</td><td><a href="https://wandb.ai/yunbei-zhang/OraSim">wandb.ai/yunbei-zhang/OraSim</a></td></tr>
 </table>
 <pre>from lerobot.policies.ora.modeling_ora import OraPolicy
 policy = OraPolicy.from_pretrained("OraSim/ora_libero")</pre>
