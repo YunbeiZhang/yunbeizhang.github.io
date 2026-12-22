@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>OraSim: Fine-tuning a Real-Time Robot Model for Simulation Benchmarks · Yunbei Zhang</title>
-<meta name="description" content="We fine-tuned Amazon FAR's real-time 9B Ora on LIBERO and release the code, checkpoints and training curves. 96.5% on LIBERO; 46.9% when the scene changes mid-task.">
-<meta property="og:title" content="OraSim: Fine-tuning a Real-Time Robot Model for Simulation Benchmarks">
-<meta property="og:description" content="96.5% on LIBERO, after giving up the long context; 13% when the target moves mid-task.">
+<title>OraSim: Fine-tuning Ora for Simulation Benchmarks · Yunbei Zhang</title>
+<meta name="description" content="We fine-tune Amazon FAR's 9B real-time robot model Ora on simulation benchmarks and release the checkpoints. 96.5% on LIBERO; 46.9% on LIBERO-MAX.">
+<meta property="og:title" content="OraSim: Fine-tuning Ora for Simulation Benchmarks">
+<meta property="og:description" content="Ora reaches 96.5% on LIBERO after fine-tuning, but drops to 46.9% on LIBERO-MAX, where the scene changes during the task.">
 <meta property="og:image" content="https://yunbeizhang.github.io/orasim/assets/fig_overview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -20,21 +20,28 @@ body{margin:0; background:#fff; color:var(--fg); font:17px/1.72 var(--sans); -we
 .top div{max-width:1040px; margin:0 auto; padding:18px 24px; display:flex; justify-content:space-between; align-items:center}
 .top a{color:var(--fg); text-decoration:none; font-weight:600; font-size:15px}
 .top nav a{font-weight:400; color:var(--sub); margin-left:22px}
-main{max-width:760px; margin:0 auto; padding:40px 24px 90px}
+.layout{max-width:1120px; margin:0 auto; padding:0 24px; display:grid; grid-template-columns:200px minmax(0,760px); gap:56px; justify-content:center}
+main{min-width:0; padding:40px 0 90px}
+.side nav{position:sticky; top:36px; margin-top:330px; display:flex; flex-direction:column; gap:2px; font-size:13.5px}
+.side nav .h{font:500 11px/1 var(--mono); letter-spacing:.08em; color:var(--faint); text-transform:uppercase; margin-bottom:10px}
+.side nav a{color:var(--faint); text-decoration:none; padding:5px 0 5px 12px; border-left:2px solid var(--line); line-height:1.35}
+.side nav a:hover{color:var(--fg)}
+.side nav a.on{color:var(--fg); border-left-color:var(--or); font-weight:500}
+@media (max-width:1040px){.layout{grid-template-columns:minmax(0,760px)} .side{display:none}}
+.authors{font-size:16px; color:var(--fg); margin:2px 0 14px}
+.authors a{color:var(--fg)}
 .crumb{font-size:13.5px; color:var(--sub)} .crumb a{color:var(--fg); text-decoration:none; font-weight:500}
 .date{font-size:13.5px; color:var(--fg); font-weight:500; margin:26px 0 10px}
 h1{font:500 44px/1.12 var(--serif); letter-spacing:-.01em; margin:0 0 16px}
-.dek{font-size:19px; line-height:1.55; color:#444; margin:0 0 22px}
+.dek{font-size:18.5px; line-height:1.6; color:#444; margin:0 0 6px}
 .by{display:flex; gap:10px; align-items:center; font-size:14.5px; color:var(--fg)}
 .by .av{width:30px; height:30px; border-radius:50%; background:#f3eee9; color:#a1532a; display:grid; place-items:center; font:600 12px var(--sans)}
 .by a{color:var(--fg)}
-.chips{display:flex; gap:8px; flex-wrap:wrap; margin:18px 0 0}
-.chips a{font:500 13px/1 var(--sans); color:var(--fg); text-decoration:none; border:1px solid var(--line); border-radius:999px; padding:8px 13px}
+.chips{display:flex; gap:8px; flex-wrap:wrap; margin:0 0 22px}
+.chips a{font:500 13.5px/1 var(--sans); color:var(--fg); text-decoration:none; border:1px solid var(--line); border-radius:999px; padding:8px 14px; display:inline-flex; align-items:center; gap:7px}
+.chips svg{width:15px; height:15px}
+.chips .emo{font-size:15px; line-height:1}
 .chips a:hover{border-color:#bbb}
-.toc{position:sticky; top:0; background:rgba(255,255,255,.96); backdrop-filter:blur(6px); z-index:5; display:flex; gap:26px; overflow-x:auto;
-  border-bottom:1px solid var(--line); margin:30px 0 8px; padding:0; font-size:14.5px; white-space:nowrap}
-.toc a{color:var(--sub); text-decoration:none; padding:12px 0; border-bottom:2px solid transparent}
-.toc a:hover,.toc a.on{color:var(--fg); border-bottom-color:var(--fg)}
 h2{font:500 30px/1.2 var(--serif); margin:56px 0 14px; scroll-margin-top:60px}
 p{margin:0 0 18px}
 a{color:var(--link); text-decoration:underline; text-decoration-color:#bcbcbc; text-underline-offset:3px}
@@ -60,6 +67,7 @@ ul.take{padding-left:20px; margin:0} ul.take li{margin:0 0 12px}
 table{border-collapse:collapse; width:100%; font-size:14.5px; margin:6px 0 20px}
 th,td{padding:8px 10px; border-bottom:1px solid var(--line); text-align:left}
 th{font-weight:600; color:var(--sub); font-size:13px}
+#features + table td:first-child, #features + table th:first-child{width:170px}
 td.n,th.n{text-align:right; font-family:var(--mono); font-size:13.5px}
 pre{background:#f7f7f6; border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow-x:auto; font:13px/1.6 var(--mono)}
 footer{margin-top:60px; padding-top:18px; border-top:1px solid var(--line); font-size:14px; color:var(--sub)}
@@ -68,23 +76,23 @@ footer{margin-top:60px; padding-top:18px; border-top:1px solid var(--line); font
 </head>
 <body>
 <div class="top"><div><a href="https://yunbeizhang.github.io/">Yunbei Zhang</a><nav><a href="https://yunbeizhang.github.io/#blog">Blog</a><a href="https://github.com/yunbeiz/OraSim">Code</a></nav></div></div>
+<div class="layout">
+<aside class="side"><nav id="toc">
+  <span class="h">Contents</span>
+  <a href="#why">Why Ora</a><a href="#method">How we fine-tuned</a><a href="#features">Ora's features on LIBERO</a><a href="#libero">Results on LIBERO</a><a href="#max">When the world changes</a><a href="#takeaways">Takeaways</a><a href="#resources">Code and models</a>
+</nav></aside>
 <main>
 <div class="crumb"><a href="https://yunbeizhang.github.io/#blog">Blog</a> › OraSim</div>
 <div class="date">Dec 22, 2026</div>
-<h1>OraSim: Fine-tuning a Real-Time Robot Model for Simulation Benchmarks</h1>
-<p class="dek">Ora is Amazon FAR's 9B robot model, built to act in real time with a whole episode in context. We fine-tuned it on LIBERO
-and release the code, checkpoints and training curves. It reaches 96.5%, but only after giving up its long context, and it rarely
-recovers when an object moves during the task.</p>
-<div class="by"><span class="av">YZ</span><span class="av" style="margin-left:-16px;background:#e9eef6;color:#2f5aa8">HW</span><span>By <a href="https://yunbeizhang.github.io/">Yunbei Zhang</a> and Haiyang Wang</span></div>
+<h1>OraSim: Fine-tuning Ora for Simulation Benchmarks</h1>
+<div class="authors"><a href="https://yunbeizhang.github.io/">Yunbei Zhang</a>, Haiyang Wang</div>
 <div class="chips">
-  <a href="https://github.com/yunbeiz/OraSim">Code</a>
-  <a href="https://huggingface.co/OraSim">Models</a>
-  <a href="https://wandb.ai/yunbei-zhang/OraSim">Training curves (W&amp;B)</a>
+  <a href="https://github.com/yunbeiz/OraSim"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/></svg>Code</a>
+  <a href="https://huggingface.co/OraSim"><span class="emo" aria-hidden="true">🤗</span>Models</a>
+  <a href="https://wandb.ai/yunbei-zhang/OraSim"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13.5h12M3 11l3.2-4 2.8 2.5L13 4"/></svg>Training curves</a>
 </div>
-
-<nav class="toc" id="toc">
-  <a href="#why">Why Ora</a><a href="#method">How we fine-tuned</a><a href="#features">Ora's features on LIBERO</a><a href="#libero">Results</a><a href="#max">When the world changes</a><a href="#takeaways">Takeaways</a><a href="#resources">Code and models</a>
-</nav>
+<p class="dek">Ora is Amazon FAR's 9B real-time robot model. We fine-tune it on simulation benchmarks and release the checkpoints.
+It reaches 96.5% on LIBERO, but drops to 46.9% on LIBERO-MAX, where the scene changes during the task.</p>
 
 <div class="card hero">
   <div class="head"><span class="title">OraSim / ora_libero</span><span class="label">Success rate, %</span></div>
@@ -104,14 +112,10 @@ recovers when an object moves during the task.</p>
 <p class="cap"><b>Figure 1.</b> The fine-tuned model on one task of each LIBERO suite, from the benchmark's fixed initial states, in real time.</p>
 
 <h2 id="why">Why Ora</h2>
-<p><a href="https://github.com/amazon-far/Ora">Ora</a> is not a typical vision-language-action model. Amazon FAR describes it as a "Realtime
-Omni Action Model": a 9B model that keeps an entire episode in one conversation (a 1M-token context, about 5 to 10 minutes of
-interaction), decides by itself when to reason in text and when to act, and controls a bimanual robot at 30 Hz within a 167 ms budget
-per step, hiding its reasoning behind execution. The release drives one robot, a bimanual YAM station, and has no fine-tuning recipe or
-benchmark scores yet.</p>
-<p>That raised two questions. How well does a model built this way do on the simulation benchmarks robot learning is measured on, once
-fine-tuned? And which of its distinctive features survive the fine-tuning? OraSim is our attempt to answer both, one benchmark at a time,
-with checkpoints anyone can load as standard LeRobot policies. LIBERO is the first.</p>
+<p><a href="https://github.com/amazon-far/Ora">Ora</a> is built differently from most vision-language-action models: it keeps a whole
+episode in one conversation (up to 1M tokens), decides when to reason and when to act, and controls a bimanual robot at 30 Hz. Its release
+targets one robot and reports no benchmark scores. We wanted to know how such a model does on standard simulation benchmarks once
+fine-tuned, and which of its features survive. LIBERO is the first benchmark we release.</p>
 
 <h2 id="method">How we fine-tuned</h2>
 <p><b>A codec for one arm.</b> Ora writes actions through a learned codec that turns a chunk of actions into a few tokens. Its codec
@@ -231,13 +235,14 @@ policy = OraPolicy.from_pretrained("OraSim/ora_libero")</pre>
   <p>Ora is by <a href="https://ora-omni.github.io">Amazon FAR</a>; we used the LeRobot implementation
   (<a href="https://github.com/huggingface/lerobot/pull/5763">huggingface/lerobot#5763</a>).</p>
 <pre>@misc{zhang2026orasim,
-  title  = {OraSim: Fine-tuning Ora on Simulation Benchmarks},
+  title  = {OraSim: Fine-tuning Ora for Simulation Benchmarks},
   author = {Zhang, Yunbei and Wang, Haiyang},
   year   = {2026},
   url    = {https://github.com/yunbeiz/OraSim}
 }</pre>
 </footer>
 </main>
+</div>
 <script>
 // highlight the section in view
 const links = [...document.querySelectorAll("#toc a")], secs = links.map(a => document.querySelector(a.getAttribute("href")));
