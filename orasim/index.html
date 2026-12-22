@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>OraSim: Fine-tuning Ora for Simulation Benchmarks · Yunbei Zhang</title>
-<meta name="description" content="We fine-tune Amazon FAR's 9B real-time robot model Ora on simulation benchmarks and release the checkpoints. 96.5% on LIBERO; 46.9% on LIBERO-MAX.">
+<meta name="description" content="We fine-tune Amazon FAR's 9B real-time robot model Ora on simulation benchmarks and release the checkpoints. 96.5% on LIBERO, 79.6% on LIBERO-Plus, 52.9% on LIBERO-MAX.">
 <meta property="og:title" content="OraSim: Fine-tuning Ora for Simulation Benchmarks">
-<meta property="og:description" content="Ora reaches 96.5% on LIBERO after fine-tuning, but drops to 46.9% on LIBERO-MAX, where the scene changes during the task.">
+<meta property="og:description" content="Ora reaches 96.5% on LIBERO after fine-tuning, but 52.9% on LIBERO-MAX, where the scene changes during the task, and almost 0% when two objects swap places.">
 <meta property="og:image" content="https://yunbeizhang.github.io/orasim/assets/fig_overview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -79,7 +79,7 @@ footer{margin-top:60px; padding-top:18px; border-top:1px solid var(--line); font
 <div class="layout">
 <aside class="side"><nav id="toc">
   <span class="h">Contents</span>
-  <a href="#why">Why Ora</a><a href="#method">How we fine-tuned</a><a href="#features">Ora's features on LIBERO</a><a href="#libero">Results on LIBERO</a><a href="#max">When the world changes</a><a href="#takeaways">Takeaways</a><a href="#resources">Code and models</a>
+  <a href="#why">Why Ora</a><a href="#method">How we fine-tuned</a><a href="#features">Ora's features on LIBERO</a><a href="#libero">Results on LIBERO</a><a href="#robust">Perturbed scenes</a><a href="#max">When the world changes</a><a href="#takeaways">Takeaways</a><a href="#resources">Code and models</a>
 </nav></aside>
 <main>
 <div class="crumb"><a href="https://yunbeizhang.github.io/blog/">Blog</a> › OraSim</div>
@@ -92,15 +92,16 @@ footer{margin-top:60px; padding-top:18px; border-top:1px solid var(--line); font
   <a href="https://wandb.ai/yunbei-zhang/OraSim"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13.5h12M3 11l3.2-4 2.8 2.5L13 4"/></svg>Training curves</a>
 </div>
 <p class="dek">Ora is Amazon FAR's 9B real-time robot model. We fine-tune it on simulation benchmarks and release the checkpoints.
-It reaches 96.5% on LIBERO, but drops to 46.9% on LIBERO-MAX, where the scene changes during the task.</p>
+It reaches 96.5% on LIBERO and 79.6% on LIBERO-Plus, but 52.9% on LIBERO-MAX, where the scene changes during the task, and it
+almost never succeeds when two objects swap places.</p>
 
 <div class="card hero">
   <div class="head"><span class="title">OraSim / ora_libero</span><span class="label">Success rate, %</span></div>
   <div class="stats">
     <div class="stat or"><div class="k">LIBERO<br>2,000 episodes</div><div class="v">96.5<small>%</small></div></div>
-    <div class="stat"><div class="k">LIBERO-MAX Lite<br>unfamiliar scenes</div><div class="v">60.4<small>%</small></div></div>
-    <div class="stat"><div class="k">…and a change<br>during the task</div><div class="v">46.9<small>%</small></div></div>
-    <div class="stat"><div class="k">…when the target<br>object moves</div><div class="v">13<small>%</small></div></div>
+    <div class="stat"><div class="k">LIBERO-Plus<br>perturbed scenes</div><div class="v">79.6<small>%</small></div></div>
+    <div class="stat"><div class="k">LIBERO-MAX<br>a change mid-task</div><div class="v">52.9<small>%</small></div></div>
+    <div class="stat"><div class="k">LIBERO-PRO<br>objects swapped</div><div class="v">1.2<small>%</small></div></div>
   </div>
   <div class="vids">
     <figure><video src="assets/rollouts/libero_spatial_0_0.mp4" autoplay muted loop playsinline></video><figcaption><b>Spatial</b>Pick up the black bowl between the plate and the ramekin and place it on the plate</figcaption></figure>
@@ -190,20 +191,36 @@ reaches 87.5% (400 episodes). Averaging 8 samples is almost free, since the 8 ch
 <p class="cap"><b>Figure 4.</b> Success rate per LIBERO suite, 500 episodes each. LoRA and the full fine-tune are within a point of each
 other except on the long-horizon LIBERO-10. The hardest task is "put both moka pots on the stove" (35 of 50).</p>
 
+<h2 id="robust">Perturbed scenes: LIBERO-Plus and LIBERO-PRO</h2>
+<p>Two benchmarks change LIBERO's scenes before the episode starts. <a href="https://github.com/sylvestf/LIBERO-plus">LIBERO-Plus</a>
+changes one factor at a time: camera, lighting, background, sensor noise, object layout, instruction wording, or the robot's initial joint
+state. <a href="https://github.com/Zxy-MLlab/LIBERO-PRO">LIBERO-PRO</a> rewords the instruction, changes the objects' appearance, swaps
+objects' positions, or asks for a new task in the same scene. With the same inference as on LIBERO, the released model scores 79.6% on
+LIBERO-Plus (all 10,030 episodes) and 45.4% on LIBERO-PRO (1,600 episodes).</p>
+<div class="card"><img src="assets/fig_robust.svg" alt="Success per perturbation type on LIBERO-Plus and LIBERO-PRO"></div>
+<p class="cap"><b>Figure 5.</b> Changes to how the scene looks cost little; changes to where things are cost almost everything.
+Success per perturbation type for the released model: LIBERO-Plus over its 10,030 episodes, LIBERO-PRO 400 episodes per type.</p>
+<p>The averages hide this pattern. Camera, lighting, background and sensor noise all stay above 90%, and a reworded instruction above
+97%. Starting the robot from another joint configuration drops success to 33.6%, and swapping two objects' positions to 1.2%.
+LIBERO-PRO's 45.4% is the mean of two types near the top and two near zero. The model acts as if it replays the motions it was
+trained on rather than finding the objects where they are.</p>
+
 <h2 id="max">When the world changes</h2>
-<p>LIBERO evaluates in the scenes the model was trained on. <a href="https://liberomax.github.io/">LIBERO-MAX</a> asks a harder question.
-Its cases come from LIBERO-Plus and LIBERO-PRO, so the scenes already differ from training (other lighting, cameras, objects, layouts), and
-each case is run twice: once as it is (<b>Base</b>) and once with a change in the middle of the task (<b>Dynamic</b>). We ran its 800-case
-Lite set with the same inference.</p>
+<p>LIBERO-Plus and LIBERO-PRO change the scene before the episode starts. <a href="https://liberomax.github.io/">LIBERO-MAX</a> also
+changes it during the episode. Its cases come from LIBERO-Plus and LIBERO-PRO, and each case is run twice: once as it is (<b>Base</b>)
+and once with a change in the middle of the task (<b>Dynamic</b>). We first ran its 800-case Lite set with both fine-tunes, then all
+8,000 cases with the released model.</p>
 <div class="card"><img src="assets/fig_overview.svg" alt="Success on LIBERO, LIBERO-MAX Lite Base and Dynamic"></div>
-<p class="cap"><b>Figure 5.</b> LIBERO cannot tell the two fine-tunes apart (95.8 vs 96.5); LIBERO-MAX can (42.2 vs 60.4). Both lose
+<p class="cap"><b>Figure 6.</b> LIBERO cannot tell the two fine-tunes apart (95.8 vs 96.5); LIBERO-MAX Lite can (42.2 vs 60.4). Both lose
 another 12 to 14 points when the scene changes during the task.</p>
-<p>The drop depends on what changes (Figure 6). Changes of appearance, such as lighting, visual theme, camera pose or an obstacle, cost
-at most a few points. Changes the policy has to react to cost the most: when the target object moves during the episode, success falls
-from 62% to 13%, and when the receptacle moves, from 63% to 30%.</p>
-<div class="card"><img src="assets/fig_max_events.svg" alt="LIBERO-MAX Lite Base and Dynamic success per event"></div>
-<p class="cap"><b>Figure 6.</b> LIBERO-MAX Lite per event for the released model, 100 cases each. In 106 of the 800 cases the episode ended
-before the change was triggered.</p>
+<p>On all 8,000 cases the released model scores 69.0% Base and 52.9% Dynamic. Base sits above LIBERO-PRO's average because 5,600 of the
+cases come from LIBERO-Plus scenes, where Base is 67 to 84%; the cases built from LIBERO-PRO's changed positions and robot poses stay at
+0 to 6%, as on LIBERO-PRO itself. The drop from Base to Dynamic depends on what changes (Figure 7). Changes of appearance, such as
+lighting, visual theme, camera pose or an obstacle, cost at most about 5 points. Changes the policy has to react to cost the most: when the
+target object moves during the episode, success falls from 71.1% to 22.0%, and when the receptacle moves, from 75.1% to 33.7%.</p>
+<div class="card"><img src="assets/fig_max_events.svg" alt="LIBERO-MAX Base and Dynamic success per event, 8,000 cases"></div>
+<p class="cap"><b>Figure 7.</b> LIBERO-MAX per event for the released model, 1,000 cases each. In 674 of the 8,000 cases the episode ended
+before the change was triggered; they are counted, as in LIBERO-MAX's own summary.</p>
 
 <h2 id="takeaways">Takeaways</h2>
 <ul class="take">
@@ -211,12 +228,14 @@ before the change was triggered.</p>
   <li><b>Its distinctive features are not what LIBERO measures.</b> The fine-tuned model drops the episode-long context, never reasons, and its best
     inference is far from real time.</li>
   <li><b>In-distribution scores hide real differences.</b> LoRA and the full fine-tune tie on LIBERO but differ by 18 points in unfamiliar scenes.</li>
-  <li><b>It does not yet react to a changing world.</b> When the target object moves mid-episode, success falls from 62% to 13%.</li>
+  <li><b>It copes with new looks, not new places.</b> Cameras, lighting and backgrounds barely matter (over 90% on LIBERO-Plus), but
+    swapping two objects leaves 1.2% (LIBERO-PRO) and another starting pose of the robot 33.6% (LIBERO-Plus).</li>
+  <li><b>It does not yet react to a changing world.</b> When the target object moves mid-episode, success falls from 71.1% to 22.0%
+    (LIBERO-MAX, 1,000 cases).</li>
 </ul>
 
 <div class="card" style="background:#fbf7f3;border-color:#f1e2d6;padding:16px 20px;margin-top:30px">
-  <b>Coming soon.</b> Results of the LIBERO model on LIBERO-PRO, LIBERO-Plus and the full LIBERO-MAX (8,000 cases), which are running
-  now, and OraSim checkpoints for more simulation benchmarks.
+  <b>Coming soon.</b> OraSim checkpoints for RoboTwin 2.0 and RoboCasa, which are training and being evaluated now.
 </div>
 
 <h2 id="resources">Code, models and curves</h2>
