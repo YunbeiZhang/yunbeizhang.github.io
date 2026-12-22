@@ -96,12 +96,22 @@ h1{font-family:var(--serif); font-weight:400; font-size:40px; line-height:1.1; l
   <p class="lede">Notes on what we build and what we find along the way.</p>
   <ul class="posts">
     <li class="post">
+      <a class="thumb" href="../RUA-RSI/"><img src="../RUA-RSI/assets/thumb.jpg" alt="A real camera frame next to the simulation the agent builds from it"></a>
+      <div>
+        <div class="date">Dec 22, 2026 · Yunbei Zhang, Yijiang Li, Janet Wang, Yue Yang, Peilin Meng, Yunhao Luo, Jihun Hamm, Nuno Vasconcelos</div>
+        <h2><a href="../RUA-RSI/">RUA-RSI: Robot-Use Agents That Build Worlds to Recursively Improve Themselves</a></h2>
+        <p>A robot-use agent gets one attempt in a new scene. RUA-RSI lets it rehearse first, in a physics world it builds from the first
+          camera frames. It reaches 83.6% on 640 held-out LIBERO scenes and succeeds in all 10 trials on a real Franka arm.</p>
+        <div class="links"><a href="../RUA-RSI/">Read</a><a href="https://RUA-RSI.github.io/">Project page</a><a href="https://RUA-RSI.github.io/assets/RUA-RSI.pdf">Paper</a><a href="https://github.com/RUA-RSI/RUA-RSI">Code</a></div>
+      </div>
+    </li>
+    <li class="post">
       <a class="thumb" href="../orasim/"><img src="../orasim/assets/fig_overview.png" alt="LIBERO and LIBERO-MAX Lite success of the fine-tuned Ora models"></a>
       <div>
         <div class="date">Dec 22, 2026 · Yunbei Zhang, Haiyang Wang</div>
         <h2><a href="../orasim/">OraSim: Fine-tuning Ora for Simulation Benchmarks</a></h2>
         <p>We fine-tune Amazon FAR’s 9B real-time robot model on simulation benchmarks and release the checkpoints. It reaches 96.5% on
-          LIBERO, but drops to 46.9% on LIBERO-MAX, where the scene changes during the task.</p>
+          LIBERO, but drops to 52.9% on LIBERO-MAX, where the scene changes during the task.</p>
         <div class="links"><a href="../orasim/">Read</a><a href="https://github.com/yunbeiz/OraSim">Code</a><a href="https://huggingface.co/OraSim">Models</a><a href="https://wandb.ai/yunbei-zhang/OraSim">Training curves</a></div>
       </div>
     </li>

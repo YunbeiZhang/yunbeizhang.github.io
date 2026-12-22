@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>RUA-RSI: Robot-Use Agents That Build Worlds to Recursively Improve Themselves · Yunbei Zhang</title>
+<meta name="description" content="A robot-use agent gets one attempt in a new scene. RUA-RSI lets it rehearse first, in a physics world it builds from the first camera frames. 83.6% on 640 held-out LIBERO scenes and 10 of 10 trials on a real Franka arm, with no demonstrations.">
+<link rel="canonical" href="https://yunbeizhang.github.io/RUA-RSI/">
+<link rel="icon" type="image/png" href="../assets/img/icon.png">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://yunbeizhang.github.io/RUA-RSI/">
+<meta property="og:title" content="RUA-RSI: Robot-Use Agents That Build Worlds to Recursively Improve Themselves">
+<meta property="og:description" content="A robot-use agent gets one attempt in a new scene. RUA-RSI lets it rehearse first, in a physics world it builds from the first camera frames.">
+<meta property="og:image" content="https://yunbeizhang.github.io/RUA-RSI/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--fg:#1f1f1f; --sub:#5f5f5f; --faint:#8c8c8c; --line:#e7e7e7; --card:#fff; --or:#f26a2a; --or2:#b8430f; --link:#1f1f1f;
+  --sans:"Inter",system-ui,-apple-system,sans-serif; --serif:"Newsreader",Georgia,serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0; background:#fff; color:var(--fg); font:17px/1.72 var(--sans); -webkit-font-smoothing:antialiased}
+.top{border-bottom:1px solid var(--line)}
+.top div{max-width:1040px; margin:0 auto; padding:18px 24px; display:flex; justify-content:space-between; align-items:center}
+.top a{color:var(--fg); text-decoration:none; font-weight:600; font-size:15px}
+.top nav a{font-weight:400; color:var(--sub); margin-left:22px}
+.layout{max-width:1120px; margin:0 auto; padding:0 24px; display:grid; grid-template-columns:200px minmax(0,760px); gap:56px; justify-content:center}
+main{min-width:0; padding:40px 0 90px}
+.side nav{position:sticky; top:36px; margin-top:330px; display:flex; flex-direction:column; gap:2px; font-size:13.5px}
+.side nav .h{font:500 11px/1 var(--mono); letter-spacing:.08em; color:var(--faint); text-transform:uppercase; margin-bottom:10px}
+.side nav a{color:var(--faint); text-decoration:none; padding:5px 0 5px 12px; border-left:2px solid var(--line); line-height:1.35}
+.side nav a:hover{color:var(--fg)}
+.side nav a.on{color:var(--fg); border-left-color:var(--or); font-weight:500}
+@media (max-width:1040px){.layout{grid-template-columns:minmax(0,760px)} .side{display:none}}
+.authors{font-size:16px; color:var(--fg); margin:2px 0 14px}
+.authors a{color:var(--fg)}
+.crumb{font-size:13.5px; color:var(--sub)} .crumb a{color:var(--fg); text-decoration:none; font-weight:500}
+.date{font-size:13.5px; color:var(--fg); font-weight:500; margin:26px 0 10px}
+h1{font:500 44px/1.12 var(--serif); letter-spacing:-.01em; margin:0 0 16px; text-wrap:balance}
+.dek{font-size:18.5px; line-height:1.6; color:#444; margin:0 0 6px}
+.chips{display:flex; gap:8px; flex-wrap:wrap; margin:0 0 22px}
+.chips a{font:500 13.5px/1 var(--sans); color:var(--fg); text-decoration:none; border:1px solid var(--line); border-radius:999px; padding:8px 14px; display:inline-flex; align-items:center; gap:7px}
+.chips svg{width:15px; height:15px}
+.chips a:hover{border-color:#bbb}
+h2{font:500 30px/1.2 var(--serif); margin:56px 0 14px; scroll-margin-top:60px}
+p{margin:0 0 18px}
+a{color:var(--link); text-decoration:underline; text-decoration-color:#bcbcbc; text-underline-offset:3px}
+a:hover{text-decoration-color:var(--fg)}
+.nb{white-space:nowrap}
+.card{border:1px solid var(--line); border-radius:14px; background:var(--card); padding:22px 24px; margin:28px 0 10px}
+.card img{width:100%; display:block}
+.cap{font-size:14px; line-height:1.55; color:var(--sub); margin:0 0 30px}
+.cap b{color:var(--fg); font-weight:600}
+.hero .label{font:500 11px/1 var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--faint)}
+.hero .head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px}
+.hero .title{font:600 17px var(--sans)}
+.stats{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:6px 0 18px}
+.stat .k{font:400 12.5px/1.3 var(--mono); color:var(--faint)}
+.stat .v{font:500 40px/1.15 var(--mono); letter-spacing:-.02em}
+.stat .v small{font-size:16px; color:var(--faint); margin-left:2px}
+.stat.or .v{color:var(--or)}
+.vids{display:grid; grid-template-columns:repeat(2,1fr); gap:14px 10px}
+.vids figure{margin:0} .vids video{width:100%; aspect-ratio:2/1; object-fit:cover; display:block; border-radius:8px; background:#eee}
+.vids figcaption{font-size:12.5px; line-height:1.4; color:var(--sub); margin-top:6px}
+.vids figcaption b{display:block; color:var(--fg); font-weight:600}
+.film{padding:0; overflow:hidden} .film video{width:100%; height:auto; display:block; background:#fff}
+.worlds{display:grid; grid-template-columns:repeat(3,1fr); gap:6px 8px}
+.worlds img{width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:8px}
+.worlds .h{grid-column:1/-1; font-size:13px; font-weight:600; margin:2px 0 0} .worlds .h + img{margin-top:0}
+.worlds .t{font-size:12.5px; line-height:1.35; color:var(--sub); margin-top:2px}
+.hint{display:none} .scrollx{overflow-x:auto} .scrollx svg{display:block; min-width:660px}
+/* bars: hatched gray for the baselines, orange for ours */
+.bars{font-size:13.5px; line-height:1.3}
+.bars .row{display:grid; grid-template-columns:190px minmax(0,1fr); gap:12px; align-items:center; margin:9px 0}
+.bars .row > span:first-child{text-align:right}
+.bars .row small{display:block; font-size:12px; color:var(--faint)}
+.plot{position:relative; border-left:1px solid #333; padding:3px 0;
+  background:linear-gradient(90deg,transparent calc(100% - 1px),#ececec 0) 0 0/calc((100% - 44px)/4) 100%}
+.bar{display:flex; align-items:center; gap:6px; height:15px; margin:1px 0}
+.bar i{display:block; height:100%; width:calc((100% - 44px)*var(--v)/100); border:1px solid #bdbdbd; background:repeating-linear-gradient(135deg,#fff 0 3px,#c9c9c9 3px 4px)}
+.bar.o i{border-color:var(--or); background:var(--or)} .bar.d i{border-color:var(--or2); background:var(--or2)}
+.bar b{font-weight:500; font-size:12.5px} .bar.o b,.bar.d b{font-weight:600}
+.ticks{display:grid; grid-template-columns:190px minmax(0,1fr); gap:12px; font:11.5px var(--mono); color:var(--sub)}
+.ticks div{position:relative; height:18px} .ticks span span{position:absolute; transform:translateX(-50%)}
+.ticks .ax{position:relative; display:block; height:18px}
+.legend{display:flex; gap:20px; justify-content:center; font-size:13.5px; margin:0 0 12px}
+.legend i{display:inline-block; width:20px; height:10px; margin-right:7px; border:1px solid #bdbdbd; background:repeating-linear-gradient(135deg,#fff 0 3px,#c9c9c9 3px 4px)}
+.legend i.o{border-color:var(--or); background:var(--or)}
+ul.take{padding-left:20px; margin:0} ul.take li{margin:0 0 12px}
+table{border-collapse:collapse; width:100%; font-size:14.5px; margin:6px 0 20px}
+th,td{padding:8px 10px; border-bottom:1px solid var(--line); text-align:left}
+th{font-weight:600; color:var(--sub); font-size:13px}
+td.n,th.n{text-align:right} td.n{font-family:var(--mono); font-size:13.5px; white-space:nowrap}
+td.us,th.us{background:#fdf4ee} td.us{font-weight:600} th.us{color:var(--fg)}
+td .y{color:#17803d} td .x{color:#b3362b}
+table small{color:var(--faint); font-size:12.5px; display:block; line-height:1.35}
+pre{background:#f7f7f6; border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow-x:auto; font:13px/1.6 var(--mono)}
+footer{margin-top:60px; padding-top:18px; border-top:1px solid var(--line); font-size:14px; color:var(--sub)}
+@media (max-width:700px){h1{font-size:34px} .stats{grid-template-columns:repeat(2,1fr)} .card{padding:16px} .film{padding:0}
+  .bars .row,.ticks{grid-template-columns:112px minmax(0,1fr); gap:9px} .bars{font-size:12.5px} .legend{flex-wrap:wrap; gap:6px 16px}
+  .worlds .t{font-size:11.5px} .vids{gap:12px 8px} .vids figcaption{font-size:12px} .top nav a{margin-left:16px}
+  table{font-size:13.5px} th,td{padding:8px 5px} th{font-size:12px} td.n{font-size:12.5px} table small{font-size:11.5px} .lgo{display:none} .teach th:first-child{width:96px!important}
+  .res tr:first-child{display:none} .res td{display:block; border:0; padding:0 0 2px} .res tr{display:block; padding:12px 0; border-bottom:1px solid var(--line)} .hint{display:inline}}
+</style>
+</head>
+<body>
+<div class="top"><div><a href="https://yunbeizhang.github.io/">Yunbei Zhang</a><nav><a href="https://yunbeizhang.github.io/blog/">Blog</a><a href="https://RUA-RSI.github.io/">Project page</a><a href="https://github.com/RUA-RSI/RUA-RSI">Code</a></nav></div></div>
+<div class="layout">
+<aside class="side"><nav id="toc">
+  <span class="h">Contents</span>
+  <a href="#why">Why rehearse</a><a href="#how">How it works</a><a href="#loops">What is recursive</a><a href="#results">Results on held-out scenes</a><a href="#max">When the scene changes</a><a href="#more">Other models and robots</a><a href="#robots">On real robots</a><a href="#helps">Why rehearsal helps</a><a href="#takeaways">Takeaways</a><a href="#resources">Paper, page and code</a>
+</nav></aside>
+<main>
+<div class="crumb"><a href="https://yunbeizhang.github.io/blog/">Blog</a> › <span class="nb">RUA-RSI</span></div>
+<div class="date">Dec 22, 2026</div>
+<h1><span class="nb">RUA-RSI:</span> Robot-Use Agents That Build Worlds to Recursively Improve Themselves</h1>
+<div class="authors"><a href="https://yunbeizhang.github.io/">Yunbei Zhang</a>, <span class="nb">Yijiang Li</span>, <span class="nb">Janet Wang</span>, <span class="nb">Yue Yang</span>, <span class="nb">Peilin Meng</span>, <span class="nb">Yunhao Luo</span>, <span class="nb">Jihun Hamm</span>, <span class="nb">Nuno Vasconcelos</span></div>
+<div class="chips">
+  <a href="https://RUA-RSI.github.io/"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.4"/><path d="M1.6 8h12.8M8 1.6c1.8 1.9 2.7 4 2.7 6.4S9.8 12.5 8 14.4M8 1.6C6.2 3.5 5.3 5.6 5.3 8s.9 4.5 2.7 6.4"/></svg>Project page</a>
+  <a href="https://RUA-RSI.github.io/assets/RUA-RSI.pdf"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.8h5.2L12.5 5v9.2H4z"/><path d="M9.2 1.8V5h3.3M6 8h4.5M6 10.6h4.5"/></svg>Paper</a>
+  <a href="https://github.com/RUA-RSI/RUA-RSI"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/></svg>Code</a>
+</div>
+<p class="dek">A robot-use agent (RUA) is a general multimodal model that reads a robot's cameras and writes the code that moves it.
+In a new scene it gets one attempt. <span class="nb">RUA-RSI</span> lets it rehearse first, in a physics world it builds from the first camera
+frames, and hands what it learned to the agent on the real robot. With no demonstrations and no fine-tuning, success on 640
+held-out scenes rises from 63.3% for a program written once to 83.6%, and a real Franka arm succeeds in all 10 trials.</p>
+
+<div class="card hero">
+  <div class="head"><span class="title">RUA-RSI</span><span class="label">Success rate</span></div>
+  <div class="stats">
+    <div class="stat or"><div class="k">RUA-RSI<br>640 scenes</div><div class="v">79.7<small>%</small></div></div>
+    <div class="stat"><div class="k">+ Meta Harness<br>same scenes</div><div class="v">83.6<small>%</small></div></div>
+    <div class="stat"><div class="k">Same agent<br>no rehearsal</div><div class="v">67.8<small>%</small></div></div>
+    <div class="stat"><div class="k">Franka arm<br>real trials</div><div class="v">10<small>/ 10</small></div></div>
+  </div>
+  <div class="vids">
+    <figure><video data-auto src="assets/clips/bowls_world.mp4" muted loop playsinline preload="metadata"></video><figcaption><b>In its own world</b>A dry run of "put each cube into the bowl of its color", with no robot</figcaption></figure>
+    <figure><video data-auto src="assets/clips/bowls_live.mp4" muted loop playsinline preload="metadata"></video><figcaption><b>On the real arm</b>A new agent follows the harness, with the cubes placed anew</figcaption></figure>
+    <figure><video data-auto src="assets/clips/order_live.mp4" muted loop playsinline preload="metadata"></video><figcaption><b>Reorder cubes</b>Red, yellow, green, blue, purple, through one empty cell</figcaption></figure>
+    <figure><video data-auto src="assets/clips/charger_live.mp4" muted loop playsinline preload="metadata"></video><figcaption><b>Plug in a charger</b>Two arms. The agent first turns the power strip</figcaption></figure>
+  </div>
+</div>
+<p class="cap"><b>Figure 1.</b> One task in the agent's own world and on the real robot, and two more tasks on our two physical robots. All clips are sped up.</p>
+
+<h2 id="why">Why rehearse</h2>
+<p>A robot-use agent controls a robot the way a coding agent controls a computer. It reads the camera images, writes a short program,
+runs it on the arm and looks again. It needs no demonstrations, and the same agent can try very different tasks.</p>
+<p>The hard part is the first attempt. A new scene reaches the agent as a few camera frames, and the real world gives it a single try.
+A program written once from those frames breaks when an object is not where it seemed. An agent that acts live can react, but it meets
+every problem for the first time on the robot, where each failed try costs steps it cannot get back.</p>
+<p>People prepare for such moments somewhere safe. A surgeon rehearses a difficult operation, and a mover measures the staircase before
+carrying a sofa. What they take back is not a motion to replay but knowledge: what to check first, what can go wrong and what to do then.
+We wanted to give a robot-use agent the same kind of place, one that it builds itself.</p>
+
+<h2 id="how">How it works</h2>
+<p>A run has four steps. The first three happen in simulation, before the robot moves (Figure 2).</p>
+<div class="card film"><video data-auto src="../assets/video/rua-rsi.mp4" poster="../assets/video/rua-rsi-poster.webp" muted loop playsinline preload="none" width="960" height="600" aria-label="One run from the first frames to the real robot"></video></div>
+<p class="cap"><b>Figure 2.</b> One run on a Franka arm, from two camera frames to the finished task.</p>
+<p><b>World Building.</b> From the first frames alone, the agent rebuilds the scene as a physics simulation: the objects that matter, the
+real robot with its real limits, and a test that tells when the task is done (Figure 3).</p>
+<p><b>Rehearsal.</b> It runs the whole task there, and then in copies of the world whose objects are shifted, or moved while the arm is on its
+way. A plan with fixed numbers passes in the first world and fails in the copies, so the agent learns what to measure again, and when.</p>
+<p><b>Harness.</b> What it learns is written into a harness: the steps in order, a check after each, repairs for likely failures, a step budget
+and tested code. No policy is handed over.</p>
+<p><b>Live Execution.</b> A new agent session receives the harness and the robot. It runs one short script at a time, looks at the cameras after
+each, and repairs where the scene differs. Because it keeps looking, the world only has to be good enough to rehearse in.</p>
+<div class="card"><div class="worlds">
+  <span class="h">What the agent sees</span>
+  <img src="assets/worlds/cubes_bowls_real.jpg" alt="Real first frame: six cubes and three bowls" loading="lazy"><img src="assets/worlds/plug_charger_real.jpg" alt="Real first frame: a power strip and a charger between two arms" loading="lazy"><img src="assets/worlds/pack_toys_real.jpg" alt="Real first frame: an open box and four toys between two arms" loading="lazy">
+  <span class="h">The world it builds</span>
+  <img src="assets/worlds/cubes_bowls_world.jpg" alt="The agent's simulation of the cubes and bowls" loading="lazy"><img src="assets/worlds/plug_charger_world.jpg" alt="The agent's simulation of the power strip and the charger" loading="lazy"><img src="assets/worlds/pack_toys_world.jpg" alt="The agent's simulation of the box and the toys" loading="lazy">
+  <span class="t">Cubes into bowls, Franka arm</span><span class="t">Plug in a charger, two arms</span><span class="t">Pack toys in a box, two arms</span>
+</div></div>
+<p class="cap"><b>Figure 3.</b> Real first frames and the worlds the agent built from them, seen from the same camera.</p>
+<p>What does a rehearsal teach? Three examples from the Franka arm:</p>
+<table class="teach">
+  <tr><th style="width:170px">Task</th><th>What the agent found out in its own world</th></tr>
+  <tr><td><b>Cubes into bowls</b></td><td>Positions from the first frame cannot be trusted. Measure each cube again with the wrist camera right before the grasp.</td></tr>
+  <tr><td><b>Dice and plates</b></td><td>Pushing the die only slides it. Pressing on its top face rolls it.</td></tr>
+  <tr><td><b>Cup pairs</b></td><td>Which cup to lift next, so that a matching pair is found with the fewest expected lifts.</td></tr>
+</table>
+
+<h2 id="loops">What is recursive</h2>
+<p>RSI stands for recursive self-improvement. Here it means that every improvement becomes the starting point of the next one, in three
+loops (Figure 4).</p>
+<div class="card"><div class="scrollx">
+<svg viewBox="0 0 712 400" width="100%" font-family="Inter, sans-serif" font-size="12" role="img" aria-label="Three loops of self-improvement: inside a task, before the test, and from task to task">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a9a9a"/></marker><marker id="ao" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e07b3f"/></marker></defs>
+  <text x="0" y="12" font-size="11" letter-spacing="1.2" fill="#6b6b6b">INSIDE A TASK: A FAILED DRY RUN REVISES THE HARNESS</text>
+  <rect x=".5" y="22" width="711" height="100" rx="10" fill="none" stroke="#cfcfcf" stroke-dasharray="4 4"/>
+  <rect x="14" y="74" width="98" height="34" rx="8" fill="#d9f0ec" stroke="#7cc5b8"/><text x="63" y="95" text-anchor="middle" fill="#1f1f1f">first frames</text>
+  <path d="M114 91 L139 91" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#ar)"/>
+  <rect x="142" y="74" width="108" height="34" rx="8" fill="#dce8fb" stroke="#86a9e6"/><text x="196" y="95" text-anchor="middle" fill="#1f1f1f">its own world</text>
+  <path d="M252 91 L277 91" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#ar)"/>
+  <rect x="280" y="74" width="108" height="34" rx="8" fill="#dce8fb" stroke="#86a9e6"/><text x="334" y="95" text-anchor="middle" fill="#1f1f1f">dry run</text>
+  <path d="M390 91 L415 91" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#ar)"/>
+  <rect x="418" y="74" width="128" height="34" rx="8" fill="#ece7fb" stroke="#b1a2ea"/><text x="482" y="95" text-anchor="middle" fill="#1f1f1f">harness</text>
+  <path d="M548 91 L573 91" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#ar)"/>
+  <rect x="576" y="74" width="122" height="34" rx="17" fill="#eef0f3" stroke="#aab2bf"/><text x="637" y="95" text-anchor="middle" fill="#1f1f1f">live agent</text>
+  <path d="M482 72 C 459.8 46, 356.2 46, 334 72" fill="none" stroke="#e07b3f" stroke-width="1.6" marker-end="url(#ao)"/><text x="408" y="43" text-anchor="middle" font-size="11" fill="#c0581f">revise and run again</text>
+  <text x="0" y="150" font-size="11" letter-spacing="1.2" fill="#6b6b6b">BEFORE THE TEST: EACH VERSION OF THE META HARNESS BUILDS ON THE LAST</text>
+  <rect x=".5" y="160" width="711" height="100" rx="10" fill="none" stroke="#cfcfcf" stroke-dasharray="4 4"/>
+  <rect x="14" y="212" width="122" height="34" rx="8" fill="#ece7fb" stroke="#b1a2ea"/><text x="75" y="233" text-anchor="middle" fill="#1f1f1f">harness, version k</text>
+  <path d="M138 229 L163 229" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#ar)"/>
+  <rect x="166" y="212" width="146" height="34" rx="8" fill="#dce8fb" stroke="#86a9e6"/><text x="239" y="233" text-anchor="middle" fill="#1f1f1f">development tasks</text>
+  <path d="M314 229 L339 229" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#ar)"/>
+  <rect x="342" y="212" width="166" height="34" rx="8" fill="#fff3c4" stroke="#e8c74f"/><text x="425" y="233" text-anchor="middle" fill="#1f1f1f">agent writes version k + 1</text>
+  <path d="M510 229 L535 229" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#ar)"/>
+  <rect x="538" y="212" width="160" height="34" rx="17" fill="#eef0f3" stroke="#aab2bf"/><text x="618" y="233" text-anchor="middle" fill="#1f1f1f">start of every rehearsal</text>
+  <path d="M425 210 C 389 184, 111 184, 75 210" fill="none" stroke="#e07b3f" stroke-width="1.6" marker-end="url(#ao)"/><text x="250" y="181" text-anchor="middle" font-size="11" fill="#c0581f">kept only if it does better on scenes it never saw</text>
+  <text x="0" y="288" font-size="11" letter-spacing="1.2" fill="#6b6b6b">FROM TASK TO TASK: RUA-RSI-CONTINUOUS PASSES ON WHAT CAN BE REUSED</text>
+  <rect x=".5" y="298" width="711" height="100" rx="10" fill="none" stroke="#cfcfcf" stroke-dasharray="4 4"/>
+  <rect x="14" y="350" width="84" height="34" rx="8" fill="#d9f0ec" stroke="#7cc5b8"/><text x="56" y="371" text-anchor="middle" fill="#1f1f1f">task 1</text>
+  <path d="M100 367 L125 367" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#ar)"/>
+  <rect x="128" y="350" width="122" height="34" rx="8" fill="#ece7fb" stroke="#b1a2ea"/><text x="189" y="371" text-anchor="middle" fill="#1f1f1f">general layer</text>
+  <path d="M252 367 L277 367" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#ar)"/>
+  <rect x="280" y="350" width="78" height="34" rx="8" fill="#d9f0ec" stroke="#7cc5b8"/><text x="319" y="371" text-anchor="middle" fill="#1f1f1f">task 2</text>
+  <path d="M360 367 L385 367" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#ar)"/>
+  <rect x="388" y="350" width="122" height="34" rx="8" fill="#ece7fb" stroke="#b1a2ea"/><text x="449" y="371" text-anchor="middle" fill="#1f1f1f">general layer</text>
+  <path d="M512 367 L537 367" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#ar)"/>
+  <rect x="540" y="350" width="78" height="34" rx="8" fill="#d9f0ec" stroke="#7cc5b8"/><text x="579" y="371" text-anchor="middle" fill="#1f1f1f">task 3</text>
+  <path d="M620 367 L645 367" stroke="#9a9a9a" stroke-width="1.4" marker-end="url(#ar)"/>
+  <text x="319" y="334" text-anchor="middle" font-size="11" fill="#c0581f">skills, plans, a recipe for building worlds, lessons</text><text x="662" y="370" text-anchor="middle" fill="#6b6b6b">…</text>
+</svg></div></div>
+<p class="cap"><b>Figure 4.</b> Three loops. Each starts from the harness that the previous round left behind. <span class="hint">Swipe the figure sideways to see all of it.</span></p>
+<p><b>Inside a task,</b> every failed dry run revises the harness, and the next dry run starts from the revised one.</p>
+<p><b>Before the test,</b> a <b>Meta Harness</b> is evolved on separate development tasks. A proposer agent reads all earlier versions with their
+scores and writes a new one, which is kept only if it does better on scenes the proposer never saw. The selected version succeeds on 29 of 32
+validation scenes, against 23 for its starting point. The first part of this evolution happens only in worlds the agent built, with no real
+episode and no ground truth, and that alone lifts the live agent from 67.8% to 74.8% on 540 held-out scenes.</p>
+<p><b>From task to task,</b> <span class="nb">RUA-RSI-Continuous</span> hands the reusable part of each harness to the next task. From the second task on,
+rehearsal needs 26 to 29 tool calls instead of about 38, and a task costs about 18% less. Started from the Meta Harness, it
+reaches 86.7% on the same 540 scenes.</p>
+
+<h2 id="results">Results on held-out scenes</h2>
+<p>We test on three robustness benchmarks built on LIBERO, with scenes that a script fixed before any method ran on them.
+<a href="https://github.com/Zxy-MLlab/LIBERO-PRO">LIBERO-PRO</a> and <a href="https://github.com/sylvestf/LIBERO-plus">LIBERO-Plus</a> change
+objects, layouts, instructions, viewpoints, lighting and sensor noise. <a href="https://liberomax.github.io/">LIBERO-MAX</a> also changes the
+scene while the robot is moving. Two baselines use the same agent and the same robot interface, so the only difference is the rehearsal.
+<b>Direct</b> writes one program from the first frames. <b>Online</b> acts live.</p>
+<div class="card"><div class="bars" role="img" aria-label="Success rate on 640 held-out scenes: Show-Harness 2.7, Direct 63.3, Online 67.8, pi 0.5 72.7, RUA-RSI 79.7, with the Meta Harness 83.6 percent">
+  <div class="row"><span>Show-Harness<small>zero-shot VLM harness</small></span><div class="plot"><div class="bar"><i style="--v:2.7"></i><b>2.7</b></div></div></div>
+  <div class="row"><span>Direct<small>a program written once</small></span><div class="plot"><div class="bar"><i style="--v:63.3"></i><b>63.3</b></div></div></div>
+  <div class="row"><span>Online<small>a live agent</small></span><div class="plot"><div class="bar"><i style="--v:67.8"></i><b>67.8</b></div></div></div>
+  <div class="row"><span>π<sub>0.5</sub><small>fine-tuned on LIBERO</small></span><div class="plot"><div class="bar"><i style="--v:72.7"></i><b>72.7</b></div></div></div>
+  <div class="row"><span><b>RUA-RSI</b><small>rehearsal in its own world</small></span><div class="plot"><div class="bar o"><i style="--v:79.7"></i><b>79.7</b></div></div></div>
+  <div class="row"><span><b class="nb">RUA-RSI-Meta</b><small>from the Meta Harness</small></span><div class="plot"><div class="bar d"><i style="--v:83.6"></i><b>83.6</b></div></div></div>
+  <div class="ticks"><span></span><span class="ax"><span style="left:0">0</span><span style="left:calc((100% - 44px)*.25)">25</span><span style="left:calc((100% - 44px)*.5)">50</span><span style="left:calc((100% - 44px)*.75)">75</span><span style="left:calc(100% - 44px)">100</span></span></div>
+</div></div>
+<p class="cap"><b>Figure 5.</b> Success rate (%) on 640 held-out scenes with Claude Opus 5.5, one episode per scene.</p>
+<div class="tw"><table>
+  <tr><th>Success rate, %</th><th class="n"><span class="lgo">LIBERO-</span>MAX<small>200 scenes</small></th><th class="n"><span class="lgo">LIBERO-</span>PRO<small>160 scenes</small></th><th class="n"><span class="lgo">LIBERO-</span>Plus<small>280 scenes</small></th><th class="n">All<small>640 scenes</small></th></tr>
+  <tr><td>Direct</td><td class="n">50.5</td><td class="n">67.5</td><td class="n">70.0</td><td class="n">63.3</td></tr>
+  <tr><td>Online</td><td class="n">69.5</td><td class="n">64.4</td><td class="n">68.6</td><td class="n">67.8</td></tr>
+  <tr><td>π<sub>0.5</sub>, fine-tuned</td><td class="n">67.0</td><td class="n">58.1</td><td class="n">85.0</td><td class="n">72.7</td></tr>
+  <tr><td class="us">RUA-RSI</td><td class="n us">78.5</td><td class="n us">78.8</td><td class="n us">81.1</td><td class="n us">79.7</td></tr>
+  <tr><td class="us"><span class="nb">RUA-RSI-Meta</span></td><td class="n us">84.5</td><td class="n us">83.1</td><td class="n us">83.2</td><td class="n us">83.6</td></tr>
+</table></div>
+<p>Watching the cameras while acting is not enough. The same agent gains 12 points once it has tried the task in its own world.
+π<sub>0.5</sub> is fine-tuned on LIBERO's demonstrations and is strongest on LIBERO-Plus, whose scenes stay close to that data. When two
+objects swap positions or the scene asks for a different task, it succeeds in 27.5% and 20.0% of the LIBERO-PRO scenes, against 80.0% and
+85.0% for <span class="nb">RUA-RSI</span>, which has seen no demonstration at all.</p>
+
+<h2 id="max">When the scene changes mid-task</h2>
+<p>The gains are largest where a program written from the first frames must break. When LIBERO-MAX moves the target or the receptacle as the
+gripper approaches, Direct succeeds in 3.8% and 11.5% of the scenes and <span class="nb">RUA-RSI</span> in 57.7% and 69.2% (Figure 6). The agent has met
+this situation before, in a copy of its world where the object moved, so its harness says to measure again right before the grasp and the
+placement. These are also the changes that a fine-tuned policy struggled with most in our <a href="../orasim/#max">OraSim post</a>.</p>
+<div class="card"><div class="legend"><span><i></i>Direct: a program written once</span><span><i class="o"></i>RUA-RSI</span></div>
+<div class="bars" role="img" aria-label="Success rate by the event that changes the scene, Direct against RUA-RSI: receptacle moved 11.5 and 69.2, target moved 3.8 and 57.7, camera shift 65.4 and 92.3, sensor noise 58.3 and 79.2, theme switch 62.5 and 79.2, distractors 70.8 and 87.5, light switch 79.2 and 95.8, obstacle inserted 57.7 and 69.2 percent">
+  <div class="row"><span>Receptacle moved</span><div class="plot"><div class="bar"><i style="--v:11.5"></i><b>11.5</b></div><div class="bar o"><i style="--v:69.2"></i><b>69.2</b></div></div></div>
+  <div class="row"><span>Target moved</span><div class="plot"><div class="bar"><i style="--v:3.8"></i><b>3.8</b></div><div class="bar o"><i style="--v:57.7"></i><b>57.7</b></div></div></div>
+  <div class="row"><span>Camera shift</span><div class="plot"><div class="bar"><i style="--v:65.4"></i><b>65.4</b></div><div class="bar o"><i style="--v:92.3"></i><b>92.3</b></div></div></div>
+  <div class="row"><span>Sensor noise</span><div class="plot"><div class="bar"><i style="--v:58.3"></i><b>58.3</b></div><div class="bar o"><i style="--v:79.2"></i><b>79.2</b></div></div></div>
+  <div class="row"><span>Theme switch</span><div class="plot"><div class="bar"><i style="--v:62.5"></i><b>62.5</b></div><div class="bar o"><i style="--v:79.2"></i><b>79.2</b></div></div></div>
+  <div class="row"><span>Distractors</span><div class="plot"><div class="bar"><i style="--v:70.8"></i><b>70.8</b></div><div class="bar o"><i style="--v:87.5"></i><b>87.5</b></div></div></div>
+  <div class="row"><span>Light switch</span><div class="plot"><div class="bar"><i style="--v:79.2"></i><b>79.2</b></div><div class="bar o"><i style="--v:95.8"></i><b>95.8</b></div></div></div>
+  <div class="row"><span>Obstacle inserted</span><div class="plot"><div class="bar"><i style="--v:57.7"></i><b>57.7</b></div><div class="bar o"><i style="--v:69.2"></i><b>69.2</b></div></div></div>
+  <div class="ticks"><span></span><span class="ax"><span style="left:0">0</span><span style="left:calc((100% - 44px)*.25)">25</span><span style="left:calc((100% - 44px)*.5)">50</span><span style="left:calc((100% - 44px)*.75)">75</span><span style="left:calc(100% - 44px)">100</span></span></div>
+</div></div>
+<p class="cap"><b>Figure 6.</b> Success rate (%) on held-out LIBERO-MAX by the event that changes the scene, 24 to 26 scenes per event, sorted by the gain.</p>
+
+<h2 id="more">Other models, other robots</h2>
+<p>Rehearsal helps every agent model we tried and closes most of the gap between them. The Meta Harness was evolved with Claude Opus 5.5 and
+is used unchanged with the other two.</p>
+<div class="tw"><table>
+  <tr><th>Success rate, %</th><th class="n">Direct</th><th class="n us"><span class="nb">RUA-RSI</span></th><th class="n us">+ Meta Harness</th></tr>
+  <tr><td>Claude Opus 5.5<small>LIBERO-MAX, 100 scenes</small></td><td class="n">45.0</td><td class="n us">79.0</td><td class="n us">87.0</td></tr>
+  <tr><td>GPT-6 Astra<small>same scenes</small></td><td class="n">37.0</td><td class="n us">75.0</td><td class="n us">78.0</td></tr>
+  <tr><td>Gemini 4 Argon<small>same scenes</small></td><td class="n">56.0</td><td class="n us">78.0</td><td class="n us">87.0</td></tr>
+  <tr><td>Claude Opus 5.5<small>all 1,578 held-out LIBERO scenes</small></td><td class="n">60.8</td><td class="n us">79.5</td><td class="n us">82.4</td></tr>
+</table></div>
+<p>The same recipe also carries over to a mobile manipulator in RoboCasa365 kitchens and to two arms in RoboDojo.</p>
+<div class="tw"><table>
+  <tr><th>Success rate, %</th><th class="n">Online</th><th class="n us"><span class="nb">RUA-RSI</span></th><th class="n us">+ Meta Harness</th></tr>
+  <tr><td>RoboCasa365<small>mobile manipulator, 50 held-out kitchens</small></td><td class="n">30.0</td><td class="n us">34.0</td><td class="n us">42.0</td></tr>
+  <tr><td>RoboDojo<small>two arms in Isaac Sim, 285 episodes on 42 tasks</small></td><td class="n">24.6</td><td class="n us">30.9</td><td class="n us">–</td></tr>
+</table></div>
+
+<h2 id="robots">On real robots</h2>
+<p>We use two physical robots that differ in arms, cameras and calibration: a Franka FR3 with a side and a wrist camera, and a station with two
+6-DoF arms and three cameras. Neither gives depth. The objects are placed anew after the first frames, so the agent's world is never exact.</p>
+<div class="card film"><video data-auto src="assets/clips/franka_bowls.mp4" poster="assets/clips/franka_bowls.jpg" muted loop playsinline controls preload="none" width="1280" height="720" aria-label="Cubes into bowls with RUA-RSI, Online and Direct"></video></div>
+<p class="cap"><b>Figure 7.</b> "Put each cube into the bowl of its color" with the same agent model under three methods, round 5 of 5, 24 times real speed.</p>
+<div class="tw"><table>
+  <tr><th>Real robot</th><th class="n">Direct</th><th class="n">Online</th><th class="n us"><span class="nb">RUA-RSI</span></th></tr>
+  <tr><td>Franka, reorder cubes</td><td class="n">0 / 5</td><td class="n">3 / 5</td><td class="n us">5 / 5</td></tr>
+  <tr><td>Franka, cubes into bowls</td><td class="n">0 / 5</td><td class="n">2 / 5</td><td class="n us">5 / 5</td></tr>
+  <tr><td>Franka, five more tasks<small>cups, a die, pens, tableware, fruit</small></td><td class="n">1 / 25</td><td class="n">13 / 25</td><td class="n us">24 / 25</td></tr>
+  <tr><td>Two arms, pack toys in a box</td><td class="n"><span class="x">✗</span></td><td class="n"><span class="x">✗</span></td><td class="n us"><span class="y">✓</span></td></tr>
+  <tr><td>Two arms, buttons, cups, charger</td><td class="n">–</td><td class="n">–</td><td class="n us"><span class="y">✓ ✓ ✓</span></td></tr>
+</table></div>
+<p><b>Franka arm.</b> <span class="nb">RUA-RSI</span> reorders the cubes in 4.4 minutes per trial, against 8.2 for Online, with about a third of the input
+tokens. On the bowls, the cubes never sit where the agent's world put them. What carries over is the procedure in the harness, not the
+positions.</p>
+<div class="card film"><video data-auto src="assets/clips/station_four.mp4" poster="assets/clips/station_four.jpg" muted loop playsinline controls preload="none" width="1280" height="720" aria-label="Four tasks on the two-arm station"></video></div>
+<p class="cap"><b>Figure 8.</b> Four tasks that <span class="nb">RUA-RSI</span> completes on the two-arm station: buttons by number cards, covering and uncovering blocks, plugging in a
+charger, and packing four toys into a box. Sped up.</p>
+<p><b>Two-arm station.</b> GPT-6 Astra runs the live stage and completes four of the six tasks. For the charger, the live agent first
+turned the power strip, then used one wrist camera as a side view to line up the plug.</p>
+
+<h2 id="helps">Why rehearsal helps</h2>
+<p>A live agent without rehearsal most often fails because it runs out of steps. It discovers slow motions, collisions and dropped objects while
+the robot is already moving. Rehearsal moves these discoveries off the robot.</p>
+<div class="tw"><table>
+  <tr><th>Same agent, 640 held-out scenes</th><th class="n">Online</th><th class="n us"><span class="nb">RUA-RSI</span></th></tr>
+  <tr><td>Failures: out of steps</td><td class="n">85</td><td class="n us">37</td></tr>
+  <tr><td>Failures: grasp or placement</td><td class="n">47</td><td class="n us">28</td></tr>
+  <tr><td>Two runs of the same scene both succeed<small>260 scenes</small></td><td class="n">54%</td><td class="n us">73%</td></tr>
+  <tr><td>Minutes in the live stage</td><td class="n">3.2</td><td class="n us">2.5</td></tr>
+  <tr><td>API cost of the live stage</td><td class="n">$0.43</td><td class="n us">$0.33</td></tr>
+</table></div>
+<p>The quality of the world matters too. When the agent places the objects of its world within 5&nbsp;mm on average, the live stage succeeds in 91%
+of the episodes. Rehearsal itself runs before the robot is needed. It takes about eight minutes and brings the total to $1.62 per scene,
+which <span class="nb">RUA-RSI-Continuous</span> lowers to $1.38.</p>
+
+<h2 id="takeaways">Takeaways</h2>
+<ul class="take">
+  <li><b>Rehearse, then act.</b> With the same model and the same robot interface, trying the task first in a self-built world raises success from
+    67.8% to 79.7%.</li>
+  <li><b>Hand over knowledge, not a policy.</b> Steps, checks and repairs still work when the objects have moved. Fixed numbers do not.</li>
+  <li><b>The world does not have to be perfect.</b> A dry run only has to fail for the same reasons as the real attempt would. The live agent keeps looking and measures the rest.</li>
+  <li><b>Improvement compounds.</b> A Meta Harness lifts success to 83.6%, and passing lessons from task to task reaches 86.7% on 540 scenes at a
+    lower cost.</li>
+  <li><b>One recipe, many robots.</b> The same method served three agent models and five robots, two of them physical, without any demonstrations.</li>
+</ul>
+
+<h2 id="resources">Paper, project page and code</h2>
+<table class="res">
+  <tr><th>What</th><th>Where</th></tr>
+  <tr><td>Project page: more worlds, robot videos and an interactive walkthrough of one run</td><td><a href="https://RUA-RSI.github.io/">RUA-RSI.github.io</a></td></tr>
+  <tr><td>Paper, with the full tables and the details of every benchmark (arXiv version coming soon)</td><td><a href="https://RUA-RSI.github.io/assets/RUA-RSI.pdf">RUA-RSI.pdf</a></td></tr>
+  <tr><td>Code: the agent, its world tools and prompts, the scene sets, the Meta Harnesses and the real-robot tasks</td><td><a class="nb" href="https://github.com/RUA-RSI/RUA-RSI">github.com/RUA-RSI/RUA-RSI</a></td></tr>
+</table>
+
+<footer>
+  <p>We thank <a href="https://se3labs.ai">SE3 Labs</a> for providing data collection and real-world robotic evaluation infrastructure that supported this research.</p>
+<pre>@misc{zhang2026ruarsi,
+  title  = {RUA-RSI: Robot-Use Agents That Build Worlds to Recursively Improve Themselves},
+  author = {Zhang, Yunbei and Li, Yijiang and Wang, Janet and Yang, Yue and
+            Meng, Peilin and Luo, Yunhao and Hamm, Jihun and Vasconcelos, Nuno},
+  year   = {2026},
+  url    = {https://RUA-RSI.github.io}
+}</pre>
+</footer>
+</main>
+</div>
+<script>
+// highlight the section in view
+const links = [...document.querySelectorAll("#toc a")], secs = links.map(a => document.querySelector(a.getAttribute("href")));
+addEventListener("scroll", () => { let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < 120) k = i; });
+  links.forEach((a, i) => a.classList.toggle("on", i === k)); }, {passive: true});
+// videos play while they are on screen; with reduced motion they wait for the reader
+const vids = [...document.querySelectorAll("video[data-auto]")];
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) vids.forEach(v => v.controls = true);
+else { const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()), {threshold: .3});
+  vids.forEach(v => io.observe(v)); }
+</script>
+</body>
+</html>
