@@ -85,6 +85,10 @@ table.rel td.own.last{border-bottom:1.5px solid var(--ac)}
 td .bar{display:inline-block; vertical-align:middle; height:9px; border-radius:3px; background:var(--ac); margin-right:10px; min-width:1px}
 td .bar.z{background:#d9d9d9}
 pre{background:var(--well); border:1px solid var(--line); border-radius:12px; padding:15px 17px; overflow-x:auto; font:13.5px/1.6 var(--mono); margin:0 0 22px}
+.copybox{position:relative}
+.copy{position:absolute; top:10px; right:10px; font:500 12.5px/1 var(--sans); color:var(--sub); background:#fff; border:1px solid var(--line); border-radius:7px; padding:7px 11px; cursor:pointer}
+.copy:hover{color:var(--fg); border-color:#b5b5b5}
+.copy.ok{color:var(--ac); border-color:var(--ac)}
 footer{margin-top:56px; padding-top:18px; border-top:1px solid var(--line); font-size:14.5px; color:var(--sub); display:flex; flex-wrap:wrap; gap:8px 22px; justify-content:space-between; align-items:center}
 footer a{color:var(--fg); text-decoration:none; font-weight:500} footer a:hover{text-decoration:underline}
 .views svg{width:15px; height:15px; vertical-align:-2.5px; margin-right:5px; fill:none; stroke:currentColor; stroke-width:1.5}
@@ -322,12 +326,13 @@ minirua run "put the cup on the shelf" --robot my_robot:Arm --model openai/gpt-6
 <p>mini-RUA borrows its idea and its name from <a href="https://github.com/SWE-agent/mini-swe-agent">mini-SWE-agent</a>.</p>
 
 <h2 id="cite">Citation</h2>
+<div class="copybox"><button class="copy" type="button" aria-label="Copy the citation">Copy</button>
 <pre>@misc{zhang2026minirua,
   title  = {mini-RUA: A Minimal Robot-Use Agent},
   author = {Zhang, Yunbei},
   year   = {2026},
   url    = {https://github.com/yunbeiz/mini-RUA}
-}</pre>
+}</pre></div>
 
 <footer>
   <span><a href="https://yunbeizhang.github.io/blog/">All posts</a> &nbsp;·&nbsp; <a href="#top">Back to top</a></span>
@@ -357,6 +362,15 @@ if ("IntersectionObserver" in window) {
 // "1 view", "2 views": the counter script fills the number in later
 { const n = document.getElementById("vercount_value_page_pv"), w = document.getElementById("views_word");
   if (n && w && "MutationObserver" in window) new MutationObserver(() => { w.textContent = n.textContent.trim() === "1" ? "view" : "views"; }).observe(n, {childList: true, characterData: true, subtree: true}); }
+</script>
+<script>
+// the copy button of a block: puts the block's text on the clipboard and says so for a moment
+document.querySelectorAll(".copybox .copy").forEach(b => b.addEventListener("click", () => {
+  const text = b.parentElement.querySelector("pre").textContent, said = () => { b.textContent = "Copied"; b.classList.add("ok"); setTimeout(() => { b.textContent = "Copy"; b.classList.remove("ok"); }, 1600); };
+  const old = () => { const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select();
+    try { document.execCommand("copy"); said(); } catch (e) {} t.remove(); };
+  navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text).then(said, old) : old();
+}));
 </script>
 <!-- page views (vercount.one, the counter the home page uses) -->
 <script defer src="https://events.vercount.one/js"></script>
