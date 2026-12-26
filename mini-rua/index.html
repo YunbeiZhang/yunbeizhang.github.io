@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>mini-RUA: A Minimal Robot-Use Agent · Yunbei Zhang</title>
+<meta name="description" content="mini-RUA is a robot-use agent in a loop of 100 lines: one model, one conversation. On seven benchmarks with four models it solves about as many episodes as each model's default harness, and costs less in 15 of 28 comparisons.">
+<meta property="og:title" content="mini-RUA: A Minimal Robot-Use Agent">
+<meta property="og:description" content="One model, one conversation, a loop of 100 lines. A simple baseline for robot-use agents, compared with Codex and Claude Code on seven benchmarks.">
+<meta property="og:image" content="https://yunbeizhang.github.io/mini-rua/assets/fig_overview.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--fg:#1f1f1f; --sub:#5f5f5f; --faint:#8c8c8c; --line:#e7e7e7; --card:#fff; --ac:#1764c4; --link:#1f1f1f;
+  --sans:"Inter",system-ui,-apple-system,sans-serif; --serif:"Newsreader",Georgia,serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0; background:#fff; color:var(--fg); font:17px/1.72 var(--sans); -webkit-font-smoothing:antialiased}
+.top{border-bottom:1px solid var(--line)}
+.top div{max-width:1040px; margin:0 auto; padding:18px 24px; display:flex; justify-content:space-between; align-items:center}
+.top a{color:var(--fg); text-decoration:none; font-weight:600; font-size:15px}
+.top nav a{font-weight:400; color:var(--sub); margin-left:22px}
+.layout{max-width:1120px; margin:0 auto; padding:0 24px; display:grid; grid-template-columns:200px minmax(0,760px); gap:56px; justify-content:center}
+main{min-width:0; padding:40px 0 90px}
+.side nav{position:sticky; top:36px; margin-top:330px; display:flex; flex-direction:column; gap:2px; font-size:13.5px}
+.side nav .h{font:500 11px/1 var(--mono); letter-spacing:.08em; color:var(--faint); text-transform:uppercase; margin-bottom:10px}
+.side nav a{color:var(--faint); text-decoration:none; padding:5px 0 5px 12px; border-left:2px solid var(--line); line-height:1.35}
+.side nav a:hover{color:var(--fg)}
+.side nav a.on{color:var(--fg); border-left-color:var(--ac); font-weight:500}
+@media (max-width:1040px){.layout{grid-template-columns:minmax(0,760px)} .side{display:none}}
+.authors{font-size:16px; color:var(--fg); margin:2px 0 14px}
+.authors a{color:var(--fg)}
+.crumb{font-size:13.5px; color:var(--sub)} .crumb a{color:var(--fg); text-decoration:none; font-weight:500}
+.date{font-size:13.5px; color:var(--fg); font-weight:500; margin:26px 0 10px}
+h1{font:500 44px/1.12 var(--serif); letter-spacing:-.01em; margin:0 0 16px}
+.dek{font-size:18.5px; line-height:1.6; color:#444; margin:0 0 6px}
+.chips{display:flex; gap:8px; flex-wrap:wrap; margin:0 0 22px}
+.chips a{font:500 13.5px/1 var(--sans); color:var(--fg); text-decoration:none; border:1px solid var(--line); border-radius:999px; padding:8px 14px; display:inline-flex; align-items:center; gap:7px}
+.chips svg{width:15px; height:15px}
+.chips a:hover{border-color:#bbb}
+h2{font:500 30px/1.2 var(--serif); margin:56px 0 14px; scroll-margin-top:60px}
+p{margin:0 0 18px}
+a{color:var(--link); text-decoration:underline; text-decoration-color:#bcbcbc; text-underline-offset:3px}
+a:hover{text-decoration-color:var(--fg)}
+code{font:14px var(--mono); background:#f5f5f4; padding:1px 5px; border-radius:4px}
+.card{border:1px solid var(--line); border-radius:14px; background:var(--card); padding:22px 24px; margin:28px 0 10px}
+.card img{width:100%; display:block}
+.cap{font-size:14px; line-height:1.55; color:var(--sub); margin:0 0 30px}
+.cap b{color:var(--fg); font-weight:600}
+.hero .label{font:500 11px/1 var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--faint)}
+.hero .head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px}
+.hero .title{font:600 17px var(--sans)}
+.stats{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:6px 0 20px}
+.stat .k{font:400 12.5px/1.3 var(--mono); color:var(--faint)}
+.stat .v{font:500 40px/1.15 var(--mono); letter-spacing:-.02em}
+.stat .v small{font-size:16px; color:var(--faint); margin-left:2px}
+.stat.ac .v{color:var(--ac)}
+ul.take{padding-left:20px; margin:0} ul.take li{margin:0 0 12px}
+table{border-collapse:collapse; width:100%; font-size:14.5px; margin:6px 0 20px}
+th,td{padding:8px 10px; border-bottom:1px solid var(--line); text-align:left}
+th{font-weight:600; color:var(--sub); font-size:13px}
+td.n,th.n{text-align:right; font-family:var(--mono); font-size:13.5px}
+pre{background:#f7f7f6; border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow-x:auto; font:13px/1.6 var(--mono)}
+footer{margin-top:60px; padding-top:18px; border-top:1px solid var(--line); font-size:14px; color:var(--sub)}
+@media (max-width:700px){h1{font-size:34px} .stats{grid-template-columns:repeat(2,1fr)} .card{padding:16px}}
+</style>
+</head>
+<body>
+<div class="top"><div><a href="https://yunbeizhang.github.io/">Yunbei Zhang</a><nav><a href="https://yunbeizhang.github.io/blog/">Blog</a><a href="https://github.com/yunbeiz/mini-RUA">Code</a></nav></div></div>
+<div class="layout">
+<aside class="side"><nav id="toc">
+  <span class="h">Contents</span>
+  <a href="#why">Why a minimal agent</a><a href="#harness">The whole harness</a><a href="#results">Against each model's own agent</a><a href="#parts">What each part adds</a><a href="#limits">What it is not</a><a href="#takeaways">Takeaways</a><a href="#code">Code and data</a>
+</nav></aside>
+<main>
+<div class="crumb"><a href="https://yunbeizhang.github.io/blog/">Blog</a> › mini-RUA</div>
+<div class="date">Dec 25, 2026</div>
+<h1>mini-RUA: A Minimal Robot-Use Agent</h1>
+<div class="authors"><a href="https://yunbeizhang.github.io/">Yunbei Zhang</a></div>
+<div class="chips">
+  <a href="https://github.com/yunbeiz/mini-RUA"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/></svg>Code</a>
+  <a href="https://github.com/yunbeiz/mini-RUA/blob/main/docs/release-results.md"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13.5h12M3 11l3.2-4 2.8 2.5L13 4"/></svg>All results</a>
+</div>
+<p class="dek">A robot-use agent is a general-purpose model that looks at a robot's cameras and tells the robot what to do.
+mini-RUA is the smallest one we could build that still works: one model, one conversation, and a loop of 100 lines. On seven
+benchmarks with four models it solves about as many episodes as each model's default harness, its maker's own agent (Codex, Claude Code), and in 15 of 28 comparisons it costs less.</p>
+
+<div class="card hero">
+  <div class="head"><span class="title">mini-RUA against each model's default harness</span><span class="label">Same model, same episodes</span></div>
+  <div class="stats">
+    <div class="stat ac"><div class="k">lines of Python<br>in the loop</div><div class="v">100</div></div>
+    <div class="stat"><div class="k">pairs of model<br>and benchmark</div><div class="v">28</div></div>
+    <div class="stat"><div class="k">pairs where it solves<br>at least as many</div><div class="v">15</div></div>
+    <div class="stat"><div class="k">pairs where it<br>costs less</div><div class="v">15</div></div>
+  </div>
+  <img src="assets/fig_overview.png" alt="Seven panels, one per benchmark: cost per episode against success rate, each model in its default harness and in mini-RUA">
+</div>
+<p class="cap"><b>Figure 1.</b> One panel per benchmark: cost per episode across, success rate up, the same scale in every panel.
+Each model is two circles: open for the model in its default harness (Codex or Claude Code), blue for the same model in mini-RUA,
+on the same episodes. Up and to the left is better. n is the number of episodes.</p>
+
+<h2 id="why">Why a minimal agent</h2>
+<p>Harnesses for robot-use agents keep growing: planners, skill libraries, memory, perception models, verification passes. With
+nothing small to compare against, it is hard to say which of these parts earn their place. Coding agents had the same problem, and
+<a href="https://github.com/SWE-agent/mini-swe-agent">mini-SWE-agent</a> answered it with about a hundred lines that turned out to be a
+strong baseline. mini-RUA tries to be that for robots. If you have a model and a robot, it is the first thing to try, and the thing a
+more elaborate harness should beat.</p>
+<p>We hold it to the setting a real robot has. The model gets RGB images and the robot's own state, and nothing else: no object
+poses, no simulator state, no signal that the task is done. It has to say finish by itself, and only then does the benchmark check the
+scene it left behind.</p>
+
+<h2 id="harness">The whole harness</h2>
+<div class="card"><img src="assets/fig_harness.png" alt="The harness: task, goal step, the loop with model and robot, optional finish check, done; and one turn of a real episode"></div>
+<p class="cap"><b>Figure 2.</b> Top: all of mini-RUA. Blue is what the harness adds; the model and the robot are yours. Bottom: one
+turn of a real LIBERO episode (Opus 5.6, solved in 7 turns and 46 seconds for $0.13): the two images and the state the model was
+sent, its reply, and the robot's answer.</p>
+<p>Every turn, the robot hands over its camera images and its state. The model replies with JSON commands. The robot runs them
+and reports one line for each. That is the loop:</p>
+<pre>def run(task, model, robot, hints="", turns=60):
+    system = PROMPT.format(robot=robot.describe(), hints=hints)
+    history, news = [], f"Task: {task}"
+    for _ in range(turns):
+        obs = robot.observe()                       # images and the robot's own state
+        history.append(user(news, obs))
+        reply = model.chat(trim(history), system)   # the whole conversation
+        history.append(assistant(reply))
+        results = []
+        for command in commands(reply):             # one JSON object, or several
+            if "finish" in command:
+                return "finished"
+            results.append(robot.act(command))      # handed over as is
+            if not results[-1].startswith("done"):
+                break                               # stop at the first failure
+        news = "Result: " + "; ".join(results)
+    return "turn_limit"</pre>
+<p>A <b>model</b> is anything with one method, <code>chat(messages, system)</code>. A <b>robot</b> is four:
+<code>describe()</code>, <code>observe()</code>, <code>act(command)</code> and <code>stop()</code>. The commands are the robot's
+own; the loop passes the model's JSON through and owns only <code>{"finish": true}</code>. So nothing in it assumes an arm, a gripper
+or an action space, and the same loop drove a Panda in LIBERO, four arms in robosuite, a mobile manipulator in RoboCasa and two arms
+in RoboTwin without a change.</p>
+<p>Two short files sit around the loop. The <b>goal step</b> is one call before the first move: from the first images it writes down
+which thing each word of the task names and what done will look like. The <b>finish check</b> is optional: when the model says
+finish, a fresh call with only the task and the current images takes a second look. There is no planner, no skill library and no
+perception model.</p>
+
+<h2 id="results">Against each model's own agent</h2>
+<p>The fair opponent for a harness is the same model in the harness its maker ships: Codex for GPT models, Claude Code for Opus. We
+gave both the same robot adapter and ran them on the same episodes of <a href="https://github.com/Lifelong-Robot-Learning/LIBERO">LIBERO</a>,
+<a href="https://github.com/sylvestf/LIBERO-plus">LIBERO-Plus</a>, <a href="https://github.com/Zxy-MLlab/LIBERO-PRO">LIBERO-PRO</a>,
+<a href="https://liberomax.github.io/">LIBERO-MAX</a>, <a href="https://robosuite.ai/">robosuite</a> with four different arms,
+<a href="https://robocasa.ai/">RoboCasa</a> and RoboTwin 2.0. Figure 1 has every pair. Three things stand out.</p>
+<ul class="take">
+  <li><b>It solves about as many episodes.</b> In 21 of the 28 pairs the difference is within the noise. mini-RUA is clearly ahead
+    in 6 and clearly behind in 1 (Opus 5.5 on the robosuite arms).</li>
+  <li><b>It is often cheaper, not always.</b> Cost per episode is 72% to 151% of the default harness's, and lower in 15 of the 28 pairs:
+    in 12 of 16 on LIBERO and its harder variants, but in only 3 of 12 on the other robots.</li>
+  <li><b>It is not faster.</b> The median time per episode is shorter in only 6 of the 28 pairs.</li>
+</ul>
+<p>Pooled over all of a model's benchmarks:</p>
+<table>
+  <tr><th>Model</th><th class="n">Episodes</th><th class="n">Solved, mini-RUA</th><th class="n">Solved, default</th><th class="n">Difference, points</th><th class="n">Cost</th></tr>
+  <tr><td>GPT-6 Astra</td><td class="n">2,562</td><td class="n">71.1%</td><td class="n">62.1%</td><td class="n">+9.0 (+7.0 to +10.9)</td><td class="n">82%</td></tr>
+  <tr><td>Opus 5.5</td><td class="n">2,562</td><td class="n">47.8%</td><td class="n">42.7%</td><td class="n">+5.1 (+2.8 to +7.3)</td><td class="n">87%</td></tr>
+  <tr><td>Opus 5.6</td><td class="n">962</td><td class="n">91.4%</td><td class="n">91.4%</td><td class="n">0.0 (−1.9 to +1.9)</td><td class="n">102%</td></tr>
+  <tr><td>GPT-6.2 Astra</td><td class="n">962</td><td class="n">72.8%</td><td class="n">75.2%</td><td class="n">−2.4 (−5.4 to +0.5)</td><td class="n">97%</td></tr>
+</table>
+<p>Brackets are 95% intervals; cost is a share of the default harness's. The picture is clearest with GPT-6 Astra: nine points more, for
+about four fifths of the money. With the two newest models the own agents are already very good. mini-RUA is level with Claude Code on
+Opus 5.6, and level or slightly behind Codex on GPT-6.2 Astra, where it is at or below Codex on all seven benchmarks. Opus 5.5
+needs a caveat: its lead comes from LIBERO, which is 2,000 of its episodes. With its seven benchmarks weighted equally the difference is −2.4 points (−6.6 to
++1.9), and it is behind Claude Code on the three other robots, clearly so on the robosuite arms.</p>
+
+<h2 id="parts">What each part adds</h2>
+<div class="card"><img src="assets/fig_components.png" alt="GPT-6 Astra on 400 LIBERO episodes: success rate, cost and median time for Codex and for mini-RUA with one part added per row"></div>
+<p class="cap"><b>Figure 3.</b> One model, GPT-6 Astra, on 400 LIBERO episodes. The first row is the model in Codex, its default harness; each later
+row adds one part to mini-RUA. Success rate is blue (higher is better); cost is red and time is green (lower is better). Lines are 95%
+intervals.</p>
+<p>The loop alone is cheap and fast, but it solves 54.5% where Codex solves 64.8%. The finish check and the goal step add about six
+points each. Keeping the images of more turns in the conversation brings the released setting to 69.2%, for 89% of Codex's cost. The
+price is time: a median of 137 seconds an episode against 105.</p>
+<p>These 400 episodes are the ones we developed the parts on. On the other 1,600 LIBERO episodes, which we did not look at while
+choosing them, the released setting solves 72.1% and Codex 63.3%.</p>
+<p>Models differ in what they need. GPT-6 Astra says finish too early: without the finish check it drops from 69.2% to 57.2%. With
+the two newest models the check adds little (+2.0 points for GPT-6.2 Astra, +0.5 for Opus 5.6), so it is a switch and not a default.
+The goal step adds 3.5 to 8.8 points with each of the four.</p>
+
+<h2 id="limits">What it is not</h2>
+<ul class="take">
+  <li><b>Not tested on a real robot yet.</b> Everything here is simulation, one run per episode, through robot adapters we wrote.</li>
+  <li><b>Not faster</b> than the models' own agents, and not cheaper for every model. Reading fewer tokens is not the same as paying
+    less: an agent CLI's input is almost all cache reads.</li>
+  <li><b>Not a harness for every model.</b> We tried fourteen models in the same loop. Seven of them do not get these tasks done:
+    most say finish and are wrong.</li>
+  <li><b>Checked through Amazon Bedrock only.</b> The adapters for the OpenAI, Anthropic and Gemini APIs are covered by offline
+    tests; a first run there is a check.</li>
+</ul>
+
+<h2 id="takeaways">Takeaways</h2>
+<ul class="take">
+  <li><b>A hundred lines go a long way.</b> With the same model and the same episodes, a plain loop with one goal-writing call solves
+    about as many episodes as Codex or Claude Code.</li>
+  <li><b>Start from the baseline.</b> Before adding a planner or a memory to a robot-use agent, measure it against something this
+    small. Each part we kept had to pay for itself in Figure 3.</li>
+  <li><b>Write the goal down first.</b> Of everything we tried around the loop, one call that says what done will look like is the
+    part that added points with every model.</li>
+  <li><b>Simple is not automatically cheap or fast.</b> mini-RUA costs less with some models and never saves time. We report both.</li>
+</ul>
+
+<h2 id="code">Code and data</h2>
+<table>
+  <tr><th>What</th><th>Where</th></tr>
+  <tr><td>Code: the loop, model and robot adapters, benchmark runners (MIT licence)</td><td><a href="https://github.com/yunbeiz/mini-RUA">github.com/yunbeiz/mini-RUA</a></td></tr>
+  <tr><td>All 28 pairs, and a table of fourteen models</td><td><a href="https://github.com/yunbeiz/mini-RUA/blob/main/docs/release-results.md">docs/release-results.md</a></td></tr>
+  <tr><td>Every episode behind the figures (14,161 rows)</td><td><a href="https://github.com/yunbeiz/mini-RUA/blob/main/results/release_setting_episodes.csv">results/release_setting_episodes.csv</a></td></tr>
+</table>
+<pre>pip install -e .
+minirua demo                                  # a toy world and a scripted model: no key, no simulator
+minirua run "put the cup on the shelf" --robot my_robot:Arm --model openai/gpt-6.2-astra</pre>
+
+<footer>
+  <p>mini-RUA borrows its idea and its name from <a href="https://github.com/SWE-agent/mini-swe-agent">mini-SWE-agent</a>.</p>
+<pre>@misc{zhang2026minirua,
+  title  = {mini-RUA: A Minimal Robot-Use Agent},
+  author = {Zhang, Yunbei},
+  year   = {2026},
+  url    = {https://github.com/yunbeiz/mini-RUA}
+}</pre>
+</footer>
+</main>
+</div>
+<script>
+// highlight the section in view
+const links = [...document.querySelectorAll("#toc a")], secs = links.map(a => document.querySelector(a.getAttribute("href")));
+addEventListener("scroll", () => { let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < 120) k = i; });
+  links.forEach((a, i) => a.classList.toggle("on", i === k)); }, {passive: true});
+</script>
+</body>
+</html>
