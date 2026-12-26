@@ -26,24 +26,26 @@ body{margin:0; background:#fff; color:var(--fg); font:18px/1.68 var(--sans); -we
 .top div{max-width:1040px; margin:0 auto; padding:16px 24px; display:flex; justify-content:space-between; align-items:center}
 .top a{color:var(--fg); text-decoration:none; font-weight:600; font-size:15px}
 .top nav a{font-weight:400; color:var(--sub); margin-left:22px}
-main{max-width:808px; margin:0 auto; padding:36px 24px 80px}
+.layout{max-width:1120px; margin:0 auto; padding:0 24px; display:grid; grid-template-columns:200px minmax(0,760px); gap:56px; justify-content:center}
+main{min-width:0; padding:36px 0 80px}
+/* the contents: a list in the left column that stays in view */
+.side nav{position:sticky; top:36px; margin-top:424px; display:flex; flex-direction:column; gap:2px; font-size:13.5px}
+.side nav .h{font:500 11px/1 var(--mono); letter-spacing:.08em; color:var(--faint); text-transform:uppercase; margin-bottom:10px}
+.side nav a{color:var(--faint); text-decoration:none; padding:5px 0 5px 12px; border-left:2px solid var(--line); line-height:1.35}
+.side nav a:hover{color:var(--fg)}
+.side nav a.on{color:var(--fg); border-left-color:var(--ac); font-weight:500}
+@media (max-width:1040px){.layout{grid-template-columns:minmax(0,760px)} .side{display:none}}
 .crumb{font-size:14px; color:var(--sub)} .crumb a{color:var(--fg); text-decoration:none; font-weight:500}
 .date{font-size:14px; color:var(--fg); font-weight:500; margin:26px 0 10px}
 h1{font:500 46px/1.1 var(--serif); letter-spacing:-.012em; margin:0 0 14px}
-.dek{font-size:21px; line-height:1.45; color:#3d3d3d; margin:0 0 16px; max-width:660px}
-.by{display:flex; align-items:center; flex-wrap:wrap; gap:10px 18px; font-size:15.5px; margin:0 0 6px}
-.by a.me{color:var(--fg); font-weight:500; text-decoration:none}
-.chips{display:flex; gap:8px; flex-wrap:wrap}
-.chips a{font:500 13.5px/1 var(--sans); color:var(--fg); text-decoration:none; border:1px solid var(--line); border-radius:999px; padding:8px 14px}
+.dek{font-size:21px; line-height:1.45; color:#3d3d3d; margin:0 0 4px; max-width:660px}
+.authors{font-size:16px; color:var(--fg); margin:2px 0 14px}
+.authors a{color:var(--fg)}
+.chips{display:flex; gap:8px; flex-wrap:wrap; margin:0 0 24px}
+.chips a{font:500 13.5px/1 var(--sans); color:var(--fg); text-decoration:none; border:1px solid var(--line); border-radius:999px; padding:8px 14px; display:inline-flex; align-items:center; gap:7px}
+.chips svg{width:15px; height:15px}
 .chips a:hover{border-color:#b5b5b5}
-/* the contents: one row that stays at the top of the window */
-.toc{position:sticky; top:0; z-index:5; background:rgba(255,255,255,.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
-  display:flex; gap:20px; overflow-x:auto; border-bottom:1px solid var(--line); margin:22px 0 30px; scrollbar-width:none}
-.toc::-webkit-scrollbar{display:none}
-.toc a{flex:none; font-size:14px; color:var(--sub); text-decoration:none; padding:13px 0 11px; border-bottom:2px solid transparent; margin-bottom:-1px}
-.toc a:hover{color:var(--fg)}
-.toc a.on{color:var(--fg); border-bottom-color:var(--ac)}
-h2{font:500 31px/1.2 var(--serif); margin:58px 0 14px; scroll-margin-top:66px}
+h2{font:500 31px/1.2 var(--serif); margin:58px 0 14px; scroll-margin-top:28px}
 p{margin:0 0 20px}
 a{color:var(--fg); text-decoration:underline; text-decoration-color:#bcbcbc; text-underline-offset:3px}
 a:hover{text-decoration-color:var(--fg)}
@@ -88,24 +90,27 @@ footer a{color:var(--fg); text-decoration:none; font-weight:500} footer a:hover{
 .views svg{width:15px; height:15px; vertical-align:-2.5px; margin-right:5px; fill:none; stroke:currentColor; stroke-width:1.5}
 @media (max-width:700px){body{font-size:17px} h1{font-size:36px} .dek{font-size:19px} .stats{grid-template-columns:repeat(2,1fr)} .card.pad{padding:14px 14px 10px} h2{font-size:27px} table{font-size:14.5px}}
 @media (prefers-reduced-motion:reduce){.js .reveal{opacity:1; transform:none; transition:none} html{scroll-behavior:auto}}
-@media print{.js .reveal{opacity:1; transform:none} .toc{position:static}}
+@media print{.js .reveal{opacity:1; transform:none} .side{display:none} .layout{display:block}}
 </style>
 </head>
 <body id="top">
 <div class="top"><div><a href="https://yunbeizhang.github.io/">Yunbei Zhang</a><nav><a href="https://yunbeizhang.github.io/blog/">Blog</a><a href="https://github.com/yunbeiz/mini-RUA">Code</a></nav></div></div>
+<div class="layout">
+<aside class="side"><nav id="toc" aria-label="Contents">
+  <span class="h">Contents</span>
+  <a href="#why">What it is for</a><a href="#harness">The whole harness</a><a href="#results">Against each model's default harness</a><a href="#models">One harness, many models</a><a href="#parts">What each part adds</a><a href="#lessons">What we learned</a><a href="#code">Code and data</a>
+</nav></aside>
 <main>
 <div class="crumb"><a href="https://yunbeizhang.github.io/blog/">Blog</a> › mini-RUA</div>
 <div class="date">Dec 25, 2026</div>
 <h1>mini-RUA: A Minimal Robot-Use Agent</h1>
-<p class="dek">The simplest way to put a model on a robot is one conversation and one loop. Ours is 100 lines.</p>
-<div class="by">
-  <span>By <a class="me" href="https://yunbeizhang.github.io/">Yunbei Zhang</a></span>
-  <span class="chips"><a href="https://github.com/yunbeiz/mini-RUA">Code</a><a href="https://github.com/yunbeiz/mini-RUA/blob/main/docs/release-results.md">All results</a><a href="assets/mini-rua.mp4">Video</a></span>
+<div class="authors"><a href="https://yunbeizhang.github.io/">Yunbei Zhang</a></div>
+<div class="chips">
+  <a href="https://github.com/yunbeiz/mini-RUA"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/></svg>Code</a>
+  <a href="https://github.com/yunbeiz/mini-RUA/blob/main/docs/release-results.md"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13.5h12M3 11l3.2-4 2.8 2.5L13 4"/></svg>All results</a>
+  <a href="assets/mini-rua.mp4"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5v9l7-4.5-7-4.5Z"/></svg>Video</a>
 </div>
-
-<nav class="toc" id="toc" aria-label="Contents">
-  <a href="#why">What it is for</a><a href="#harness">The whole harness</a><a href="#results">Results</a><a href="#models">Many models</a><a href="#parts">What each part adds</a><a href="#lessons">What we learned</a><a href="#code">Code</a>
-</nav>
+<p class="dek">The simplest way to put a model on a robot is one conversation and one loop. Ours is 100 lines.</p>
 
 <figure>
   <div class="card"><video data-autoplay muted loop playsinline preload="metadata" width="1920" height="1080" poster="assets/poster.jpg" src="assets/harness.mp4"
@@ -329,6 +334,7 @@ minirua run "put the cup on the shelf" --robot my_robot:Arm --model openai/gpt-6
   <span class="views" id="vercount_container_page_pv" style="display:none"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.2 8S3.7 3.4 8 3.4 14.8 8 14.8 8 12.3 12.6 8 12.6 1.2 8 1.2 8Z"/><circle cx="8" cy="8" r="2.1"/></svg><span id="vercount_value_page_pv"></span> <span id="views_word">views</span></span>
 </footer>
 </main>
+</div>
 <script>
 // the contents row: underline the section in view
 const links = [...document.querySelectorAll("#toc a")], secs = links.map(a => document.querySelector(a.getAttribute("href")));

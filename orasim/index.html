@@ -72,6 +72,8 @@ th{font-weight:600; color:var(--sub); font-size:13px}
 td.n,th.n{text-align:right; font-family:var(--mono); font-size:13.5px}
 pre{background:#f7f7f6; border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow-x:auto; font:13px/1.6 var(--mono)}
 footer{margin-top:60px; padding-top:18px; border-top:1px solid var(--line); font-size:14px; color:var(--sub)}
+.viewsrow{display:flex; justify-content:flex-end; margin-top:16px}
+.viewsrow svg{width:15px; height:15px; vertical-align:-2.5px; margin-right:5px; fill:none; stroke:currentColor; stroke-width:1.5}
 @media (max-width:700px){h1{font-size:34px} .stats{grid-template-columns:repeat(2,1fr)} .vids{grid-template-columns:repeat(2,1fr)} .card{padding:16px}}
 </style>
 </head>
@@ -84,7 +86,7 @@ footer{margin-top:60px; padding-top:18px; border-top:1px solid var(--line); font
 </nav></aside>
 <main>
 <div class="crumb"><a href="https://yunbeizhang.github.io/blog/">Blog</a> › OraSim</div>
-<div class="date">Dec 22, 2026 · updated Dec 26 with RoboCasa</div>
+<div class="date">Dec 22, 2026</div>
 <h1>OraSim: Fine-tuning Ora for Simulation Benchmarks</h1>
 <div class="authors"><a href="https://yunbeizhang.github.io/">Yunbei Zhang</a>, Haiyang Wang</div>
 <div class="chips">
@@ -343,6 +345,7 @@ policy = OraPolicy.from_pretrained("OraSim/ora_libero")     # or "OraSim/ora_rob
   year   = {2026},
   url    = {https://github.com/yunbeiz/OraSim}
 }</pre>
+  <div class="viewsrow"><span class="views" id="vercount_container_page_pv" style="display:none" title="Views of this post"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.2 8S3.7 3.4 8 3.4 14.8 8 14.8 8 12.3 12.6 8 12.6 1.2 8 1.2 8Z"/><circle cx="8" cy="8" r="2.1"/></svg><span id="vercount_value_page_pv"></span> <span id="views_word">views</span></span></div>
 </footer>
 </main>
 </div>
@@ -352,5 +355,12 @@ const links = [...document.querySelectorAll("#toc a")], secs = links.map(a => do
 addEventListener("scroll", () => { let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < 120) k = i; });
   links.forEach((a, i) => a.classList.toggle("on", i === k)); }, {passive: true});
 </script>
+<script>
+// "1 view", "2 views": the counter script fills the number in later
+{ const n = document.getElementById("vercount_value_page_pv"), w = document.getElementById("views_word");
+  if (n && w && "MutationObserver" in window) new MutationObserver(() => { w.textContent = n.textContent.trim() === "1" ? "view" : "views"; }).observe(n, {childList: true, characterData: true, subtree: true}); }
+</script>
+<!-- page views (vercount.one, the counter the home page uses) -->
+<script defer src="https://events.vercount.one/js"></script>
 </body>
 </html>

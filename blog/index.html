@@ -102,17 +102,17 @@ h1{font-family:var(--serif); font-weight:400; font-size:40px; line-height:1.1; l
     <li class="post">
       <a class="thumb" href="../mini-rua/"><img src="../mini-rua/assets/thumb.jpg?v=2" alt="The whole mini-RUA harness: task, goal step, the loop between model and robot, done, on one real episode"></a>
       <div>
-        <div class="date">Dec 25, 2026 · Yunbei Zhang</div>
+        <div class="date">Dec 25, 2026</div>
         <h2><a href="../mini-rua/">mini-RUA: A Minimal Robot-Use Agent</a></h2>
         <p>A simple, universal harness for robot-use agents: one model, one conversation, and a loop of 100 lines, for any vision model
           and any robot. Against each model's default harness (Codex, Claude Code) it solves about as many episodes, for 82% to 101% of the cost.</p>
-        <div class="links"><a href="../mini-rua/">Read</a><a href="https://github.com/yunbeiz/mini-RUA">Code</a><span class="views" data-views="https://yunbeizhang.github.io/mini-rua/" title="Views of this post" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.2 8S3.7 3.4 8 3.4 14.8 8 14.8 8 12.3 12.6 8 12.6 1.2 8 1.2 8Z"/><circle cx="8" cy="8" r="2.1"/></svg><b></b><span class="u">views</span></span></div>
+        <div class="links"><a href="../mini-rua/">Read</a><a href="https://github.com/yunbeiz/mini-RUA">Code</a></div>
       </div>
     </li>
     <li class="post">
       <a class="thumb" href="../RUA-RSI/"><img src="../RUA-RSI/assets/thumb.jpg" alt="A real camera frame next to the simulation the agent builds from it"></a>
       <div>
-        <div class="date">Dec 22, 2026 · Yunbei Zhang, Janet Wang, Yue Yang, Peilin Meng, Yunhao Luo, Jihun Hamm, Nuno Vasconcelos, Yijiang Li</div>
+        <div class="date">Dec 22, 2026</div>
         <h2><a href="../RUA-RSI/">RUA-RSI: Robot-Use Agents That Build Worlds to Recursively Improve Themselves</a></h2>
         <p>A robot-use agent gets one attempt in a new scene. RUA-RSI lets it rehearse first, in a physics world it builds from the first
           camera frames. It reaches 83.6% on 640 held-out LIBERO scenes and succeeds in all 10 trials on a real Franka arm.</p>
@@ -122,7 +122,7 @@ h1{font-family:var(--serif); font-weight:400; font-size:40px; line-height:1.1; l
     <li class="post">
       <a class="thumb" href="../orasim/"><img src="../orasim/assets/fig_overview.png" alt="LIBERO and LIBERO-MAX Lite success of the fine-tuned Ora models"></a>
       <div>
-        <div class="date">Dec 22, 2026 · updated Dec 26 · Yunbei Zhang, Haiyang Wang</div>
+        <div class="date">Dec 22, 2026</div>
         <h2><a href="../orasim/">OraSim: Fine-tuning Ora for Simulation Benchmarks</a></h2>
         <p>We fine-tune Amazon FAR’s 9B real-time robot model on simulation benchmarks and release the checkpoints. It reaches 96.5% on
           LIBERO, but drops to 52.9% on LIBERO-MAX, where the scene changes during the task, and reaches 48.4% on RoboCasa's kitchen
@@ -134,11 +134,17 @@ h1{font-family:var(--serif); font-weight:400; font-size:40px; line-height:1.1; l
 </main>
 <script>
 const $ = s => document.querySelector(s);
-/* Views of a post: read from vercount.one (the post's own page does the counting; this only reads). Shown once above zero. */
-document.querySelectorAll(".views[data-views]").forEach(el => {
-  fetch("https://events.vercount.one/api/v2/log?url=" + encodeURIComponent(el.dataset.views))
+/* Views of each post: read from vercount.one (a post's own page does the counting; this only reads). Shown once above zero. */
+document.querySelectorAll(".post").forEach(post => {
+  const a = post.querySelector("h2 a[href]"), row = post.querySelector(".links"); if (!a || !row) return;
+  const url = new URL(a.getAttribute("href"), location.href).href.split(/[?#]/)[0];   // the post's address, as its own page reports it
+  fetch("https://events.vercount.one/api/v2/log?url=" + encodeURIComponent(url))
     .then(r => r.ok ? r.json() : Promise.reject())
-    .then(d => { const n = d && d.data ? +d.data.page_pv : 0; if (n > 0) { el.querySelector("b").textContent = n.toLocaleString("en-US"); el.querySelector(".u").textContent = n === 1 ? "view" : "views"; el.hidden = false; } })
+    .then(d => { const n = d && d.data ? +d.data.page_pv : 0; if (!(n > 0)) return;
+      const el = document.createElement("span"); el.className = "views"; el.title = "Views of this post";
+      el.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.2 8S3.7 3.4 8 3.4 14.8 8 14.8 8 12.3 12.6 8 12.6 1.2 8 1.2 8Z"/><circle cx="8" cy="8" r="2.1"/></svg><b>' +
+        n.toLocaleString("en-US") + '</b><span class="u">' + (n === 1 ? "view" : "views") + "</span>";
+      row.appendChild(el); })
     .catch(() => {});
 });
 /* Theme: Auto (follows the system) → Light → Dark → Auto */
