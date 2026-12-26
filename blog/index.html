@@ -74,6 +74,10 @@ h1{font-family:var(--serif); font-weight:400; font-size:40px; line-height:1.1; l
 .post .links{display:flex; gap:14px; font-size:13.5px}
 .post .links a{color:var(--venue); font-weight:500}
 .post .links a:hover{text-decoration:underline}
+.post .links .views{margin-left:auto; display:inline-flex; align-items:center; gap:5px; color:var(--faint); font-variant-numeric:tabular-nums}
+.post .links .views[hidden]{display:none}
+.post .links .views b{font-weight:500; color:var(--muted)}
+.post .links .views svg{width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.5}
 @media (max-width: 720px){ .wrap{padding-inline:18px} .bar nav{display:none} .post{grid-template-columns:1fr; gap:14px} h1{font-size:32px} }
 </style>
 </head>
@@ -96,13 +100,13 @@ h1{font-family:var(--serif); font-weight:400; font-size:40px; line-height:1.1; l
   <p class="lede">Notes on what we build and what we find along the way.</p>
   <ul class="posts">
     <li class="post">
-      <a class="thumb" href="../mini-rua/"><img src="../mini-rua/assets/thumb.jpg" alt="A simulated robot arm carrying a soup can to a basket, as the front camera sees it"></a>
+      <a class="thumb" href="../mini-rua/"><img src="../mini-rua/assets/thumb.jpg?v=2" alt="The whole mini-RUA harness: task, goal step, the loop between model and robot, done, on one real episode"></a>
       <div>
         <div class="date">Dec 25, 2026 · Yunbei Zhang</div>
         <h2><a href="../mini-rua/">mini-RUA: A Minimal Robot-Use Agent</a></h2>
         <p>A simple, universal harness for robot-use agents: one model, one conversation, and a loop of 100 lines, for any vision model
           and any robot. Against each model's default harness (Codex, Claude Code) it solves about as many episodes, for 82% to 101% of the cost.</p>
-        <div class="links"><a href="../mini-rua/">Read</a><a href="https://github.com/yunbeiz/mini-RUA">Code</a></div>
+        <div class="links"><a href="../mini-rua/">Read</a><a href="https://github.com/yunbeiz/mini-RUA">Code</a><span class="views" data-views="https://yunbeizhang.github.io/mini-rua/" title="Views of this post" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.2 8S3.7 3.4 8 3.4 14.8 8 14.8 8 12.3 12.6 8 12.6 1.2 8 1.2 8Z"/><circle cx="8" cy="8" r="2.1"/></svg><b></b>&nbsp;views</span></div>
       </div>
     </li>
     <li class="post">
@@ -130,6 +134,13 @@ h1{font-family:var(--serif); font-weight:400; font-size:40px; line-height:1.1; l
 </main>
 <script>
 const $ = s => document.querySelector(s);
+/* Views of a post: read from vercount.one (the post's own page does the counting; this only reads). Shown once above zero. */
+document.querySelectorAll(".views[data-views]").forEach(el => {
+  fetch("https://events.vercount.one/api/v2/log?url=" + encodeURIComponent(el.dataset.views))
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(d => { const n = d && d.data ? +d.data.page_pv : 0; if (n > 0) { el.querySelector("b").textContent = n.toLocaleString("en-US"); el.hidden = false; } })
+    .catch(() => {});
+});
 /* Theme: Auto (follows the system) → Light → Dark → Auto */
 (function(){
   const root = document.documentElement, btn = $("#themeBtn");

@@ -8,112 +8,131 @@
 <meta name="description" content="mini-RUA is a simple, universal harness for robot-use agents: one model, one conversation, a loop of 100 lines. It works with any vision model and any robot, and matches each model's default harness at 82% to 101% of the cost.">
 <meta property="og:title" content="mini-RUA: A Minimal Robot-Use Agent">
 <meta property="og:description" content="A simple, universal harness for robot-use agents: one model, one conversation, a loop of 100 lines. Compared with Codex and Claude Code on seven benchmarks.">
-<meta property="og:image" content="https://yunbeizhang.github.io/mini-rua/assets/fig_headline.png">
+<meta property="og:image" content="https://yunbeizhang.github.io/mini-rua/assets/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://yunbeizhang.github.io/mini-rua/assets/poster.jpg">
+<link rel="icon" type="image/png" href="../assets/img/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--fg:#1f1f1f; --sub:#5f5f5f; --faint:#8c8c8c; --line:#e7e7e7; --card:#fff; --ac:#1764c4; --link:#1f1f1f;
+:root{--fg:#1f1f1f; --sub:#5f5f5f; --faint:#8c8c8c; --line:#e4e4e2; --ac:#1764c4; --tint:#eef4fc; --well:#f7f7f6;
   --sans:"Inter",system-ui,-apple-system,sans-serif; --serif:"Newsreader",Georgia,serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
 *{box-sizing:border-box}
-body{margin:0; background:#fff; color:var(--fg); font:17px/1.72 var(--sans); -webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth}
+body{margin:0; background:#fff; color:var(--fg); font:18px/1.68 var(--sans); -webkit-font-smoothing:antialiased}
 .top{border-bottom:1px solid var(--line)}
-.top div{max-width:1040px; margin:0 auto; padding:18px 24px; display:flex; justify-content:space-between; align-items:center}
+.top div{max-width:1040px; margin:0 auto; padding:16px 24px; display:flex; justify-content:space-between; align-items:center}
 .top a{color:var(--fg); text-decoration:none; font-weight:600; font-size:15px}
 .top nav a{font-weight:400; color:var(--sub); margin-left:22px}
-.layout{max-width:1120px; margin:0 auto; padding:0 24px; display:grid; grid-template-columns:200px minmax(0,760px); gap:56px; justify-content:center}
-main{min-width:0; padding:40px 0 90px}
-.side nav{position:sticky; top:36px; margin-top:330px; display:flex; flex-direction:column; gap:2px; font-size:13.5px}
-.side nav .h{font:500 11px/1 var(--mono); letter-spacing:.08em; color:var(--faint); text-transform:uppercase; margin-bottom:10px}
-.side nav a{color:var(--faint); text-decoration:none; padding:5px 0 5px 12px; border-left:2px solid var(--line); line-height:1.35}
-.side nav a:hover{color:var(--fg)}
-.side nav a.on{color:var(--fg); border-left-color:var(--ac); font-weight:500}
-@media (max-width:1040px){.layout{grid-template-columns:minmax(0,760px)} .side{display:none}}
-.authors{font-size:16px; color:var(--fg); margin:2px 0 14px}
-.authors a{color:var(--fg)}
-.crumb{font-size:13.5px; color:var(--sub)} .crumb a{color:var(--fg); text-decoration:none; font-weight:500}
-.date{font-size:13.5px; color:var(--fg); font-weight:500; margin:26px 0 10px}
-h1{font:500 44px/1.12 var(--serif); letter-spacing:-.01em; margin:0 0 16px}
-.dek{font-size:18.5px; line-height:1.6; color:#444; margin:0 0 6px}
-.chips{display:flex; gap:8px; flex-wrap:wrap; margin:0 0 22px}
-.chips a{font:500 13.5px/1 var(--sans); color:var(--fg); text-decoration:none; border:1px solid var(--line); border-radius:999px; padding:8px 14px; display:inline-flex; align-items:center; gap:7px}
-.chips svg{width:15px; height:15px}
-.chips a:hover{border-color:#bbb}
-h2{font:500 30px/1.2 var(--serif); margin:56px 0 14px; scroll-margin-top:60px}
-p{margin:0 0 18px}
-a{color:var(--link); text-decoration:underline; text-decoration-color:#bcbcbc; text-underline-offset:3px}
+main{max-width:808px; margin:0 auto; padding:36px 24px 80px}
+.crumb{font-size:14px; color:var(--sub)} .crumb a{color:var(--fg); text-decoration:none; font-weight:500}
+.date{font-size:14px; color:var(--fg); font-weight:500; margin:26px 0 10px}
+h1{font:500 46px/1.1 var(--serif); letter-spacing:-.012em; margin:0 0 14px}
+.dek{font-size:21px; line-height:1.45; color:#3d3d3d; margin:0 0 16px; max-width:660px}
+.by{display:flex; align-items:center; flex-wrap:wrap; gap:10px 18px; font-size:15.5px; margin:0 0 6px}
+.by a.me{color:var(--fg); font-weight:500; text-decoration:none}
+.chips{display:flex; gap:8px; flex-wrap:wrap}
+.chips a{font:500 13.5px/1 var(--sans); color:var(--fg); text-decoration:none; border:1px solid var(--line); border-radius:999px; padding:8px 14px}
+.chips a:hover{border-color:#b5b5b5}
+/* the contents: one row that stays at the top of the window */
+.toc{position:sticky; top:0; z-index:5; background:rgba(255,255,255,.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  display:flex; gap:26px; overflow-x:auto; border-bottom:1px solid var(--line); margin:22px 0 30px; scrollbar-width:none}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none; font-size:15px; color:var(--sub); text-decoration:none; padding:13px 0 11px; border-bottom:2px solid transparent; margin-bottom:-1px}
+.toc a:hover{color:var(--fg)}
+.toc a.on{color:var(--fg); border-bottom-color:var(--ac)}
+h2{font:500 31px/1.2 var(--serif); margin:58px 0 14px; scroll-margin-top:66px}
+p{margin:0 0 20px}
+a{color:var(--fg); text-decoration:underline; text-decoration-color:#bcbcbc; text-underline-offset:3px}
 a:hover{text-decoration-color:var(--fg)}
-code{font:14px var(--mono); background:#f5f5f4; padding:1px 5px; border-radius:4px}
-.card{border:1px solid var(--line); border-radius:14px; background:var(--card); padding:22px 24px; margin:28px 0 10px}
-.card img{width:100%; display:block}
-.cap{font-size:14px; line-height:1.55; color:var(--sub); margin:0 0 30px}
-.cap b{color:var(--fg); font-weight:600}
-.hero .label{font:500 11px/1 var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--faint)}
-.hero .head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px}
-.hero .title{font:600 17px var(--sans)}
-.stats{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:6px 0 20px}
-.stat .k{font:400 12.5px/1.3 var(--mono); color:var(--faint)}
-.stat .v{font:500 40px/1.15 var(--mono); letter-spacing:-.02em}
-.stat .v small{font-size:16px; color:var(--faint); margin-left:2px}
+code{font:.82em var(--mono); background:#f3f3f1; padding:1px 5px; border-radius:4px}
+/* figures and clips: a card, a caption under it */
+figure{margin:30px 0 30px}
+.card{border:1px solid var(--line); border-radius:14px; background:#fff; overflow:hidden}
+.card.pad{padding:20px 22px 16px}
+.card img,.card video{width:100%; height:auto; display:block}
+.card .say{font:600 17.5px/1.35 var(--sans); margin:0 0 3px}
+.card .how{font-size:15px; line-height:1.45; color:var(--sub); margin:0 0 14px}
+figcaption{font-size:14.5px; line-height:1.55; color:var(--sub); margin-top:11px}
+figcaption b{color:var(--fg); font-weight:600}
+.reveal{opacity:0; transform:translateY(14px); transition:opacity .6s ease, transform .6s ease}
+.reveal.in{opacity:1; transform:none}
+.stats{display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin:26px 0 8px; border-top:1px solid var(--line); border-bottom:1px solid var(--line)}
+.stat{padding:16px 0 14px}
+.stat .v{font:600 34px/1.1 var(--sans); letter-spacing:-.02em}
+.stat .v small{font-size:19px; font-weight:500}
 .stat.ac .v{color:var(--ac)}
-ul.take{padding-left:20px; margin:0} ul.take li{margin:0 0 12px}
-table{border-collapse:collapse; width:100%; font-size:14.5px; margin:6px 0 20px}
-th,td{padding:8px 10px; border-bottom:1px solid var(--line); text-align:left}
-th{font-weight:600; color:var(--sub); font-size:13px}
-td.n,th.n{text-align:right; font-family:var(--mono); font-size:13.5px}
-table.rel .own{background:#eef4fc; border-left:1.5px solid var(--ac); border-right:1.5px solid var(--ac)}
+.stat .k{font-size:13.5px; line-height:1.35; color:var(--sub); margin-top:5px}
+ul.take{padding-left:22px; margin:0 0 20px} ul.take li{margin:0 0 12px}
+ol.learn{list-style:none; counter-reset:n; padding:0; margin:0}
+ol.learn li{counter-increment:n; position:relative; padding:0 0 0 46px; margin:0 0 22px}
+ol.learn li::before{content:counter(n); position:absolute; left:0; top:2px; width:30px; height:30px; border-radius:50%; border:1.5px solid var(--ac); color:var(--ac); font:600 15px/27px var(--sans); text-align:center}
+/* tables: a dark rule under the head, thin rules between the rows */
+.tw{overflow-x:auto; margin:6px 0 22px}
+table{border-collapse:collapse; width:100%; font-size:15.5px; font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px 10px 0; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap}
+th{font-weight:600; border-bottom:1.5px solid var(--fg); padding-bottom:9px}
+td.n,th.n{text-align:right; padding-left:12px; padding-right:12px}
+tr > :last-child{padding-right:0}
+td.w{white-space:normal}
+table.rel .own{background:var(--tint); border-left:1.5px solid var(--ac); border-right:1.5px solid var(--ac); padding-right:12px}
 table.rel th.own{border-top:1.5px solid var(--ac); color:var(--ac)}
 table.rel td.own.last{border-bottom:1.5px solid var(--ac)}
-table.rel td b{font-weight:700; color:var(--fg)}
-pre{background:#f7f7f6; border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow-x:auto; font:13px/1.6 var(--mono)}
-footer{margin-top:60px; padding-top:18px; border-top:1px solid var(--line); font-size:14px; color:var(--sub)}
-@media (max-width:700px){h1{font-size:34px} .stats{grid-template-columns:repeat(2,1fr)} .card{padding:16px}}
+td .bar{display:inline-block; vertical-align:middle; height:9px; border-radius:3px; background:var(--ac); margin-right:10px; min-width:1px}
+td .bar.z{background:#d9d9d9}
+pre{background:var(--well); border:1px solid var(--line); border-radius:12px; padding:15px 17px; overflow-x:auto; font:13.5px/1.6 var(--mono); margin:0 0 22px}
+footer{margin-top:56px; padding-top:18px; border-top:1px solid var(--line); font-size:14.5px; color:var(--sub); display:flex; flex-wrap:wrap; gap:8px 22px; justify-content:space-between; align-items:center}
+footer a{color:var(--fg); text-decoration:none; font-weight:500} footer a:hover{text-decoration:underline}
+.views svg{width:15px; height:15px; vertical-align:-2.5px; margin-right:5px; fill:none; stroke:currentColor; stroke-width:1.5}
+@media (max-width:700px){body{font-size:17px} h1{font-size:36px} .dek{font-size:19px} .stats{grid-template-columns:repeat(2,1fr)} .card.pad{padding:14px 14px 10px} h2{font-size:27px} table{font-size:14.5px}}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1; transform:none; transition:none} html{scroll-behavior:auto}}
 </style>
 </head>
-<body>
+<body id="top">
 <div class="top"><div><a href="https://yunbeizhang.github.io/">Yunbei Zhang</a><nav><a href="https://yunbeizhang.github.io/blog/">Blog</a><a href="https://github.com/yunbeiz/mini-RUA">Code</a></nav></div></div>
-<div class="layout">
-<aside class="side"><nav id="toc">
-  <span class="h">Contents</span>
-  <a href="#why">What it is for</a><a href="#harness">The whole harness</a><a href="#results">Against each model's default harness</a><a href="#models">One harness, many models</a><a href="#parts">What each part adds</a><a href="#lessons">What we learned</a><a href="#code">Code and data</a>
-</nav></aside>
 <main>
 <div class="crumb"><a href="https://yunbeizhang.github.io/blog/">Blog</a> › mini-RUA</div>
 <div class="date">Dec 25, 2026</div>
 <h1>mini-RUA: A Minimal Robot-Use Agent</h1>
-<div class="authors"><a href="https://yunbeizhang.github.io/">Yunbei Zhang</a></div>
-<div class="chips">
-  <a href="https://github.com/yunbeiz/mini-RUA"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/></svg>Code</a>
-  <a href="https://github.com/yunbeiz/mini-RUA/blob/main/docs/release-results.md"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13.5h12M3 11l3.2-4 2.8 2.5L13 4"/></svg>All results</a>
+<p class="dek">The simplest way to put a model on a robot is one conversation and one loop. Ours is 100 lines.</p>
+<div class="by">
+  <span>By <a class="me" href="https://yunbeizhang.github.io/">Yunbei Zhang</a></span>
+  <span class="chips"><a href="https://github.com/yunbeiz/mini-RUA">Code</a><a href="https://github.com/yunbeiz/mini-RUA/blob/main/docs/release-results.md">All results</a><a href="assets/mini-rua.mp4">Video</a></span>
 </div>
-<p class="dek">mini-RUA is a simple, universal harness for robot-use agents: one model, one conversation, and a loop of 100 lines.
-It works with any vision model and any robot, so different models can be compared inside the same harness. Against each model's
-default harness (Codex, Claude Code) it solves about as many episodes, for 82% to 101% of the cost.</p>
 
-<div class="card hero">
-  <div class="head"><span class="title">At a glance</span><span class="label">Same model, same episodes</span></div>
-  <div class="stats">
-    <div class="stat ac"><div class="k">lines of Python<br>in the loop</div><div class="v">100</div></div>
-    <div class="stat"><div class="k">models run in<br>the same loop</div><div class="v">14</div></div>
-    <div class="stat"><div class="k">comparisons ahead,<br>level, behind</div><div class="v">6<small>/</small>21<small>/</small>1</div></div>
-    <div class="stat"><div class="k">cost, share of the<br>default harness's</div><div class="v">82–101<small>%</small></div></div>
-  </div>
-  <img src="assets/fig_headline.png" alt="LIBERO's test set: success rate against cost per episode on a log scale, each model in its default harness and in mini-RUA">
+<nav class="toc" id="toc" aria-label="Contents">
+  <a href="#why">What it is for</a><a href="#harness">The whole harness</a><a href="#results">Results</a><a href="#models">Many models</a><a href="#parts">What each part adds</a><a href="#lessons">What we learned</a><a href="#code">Code</a>
+</nav>
+
+<figure>
+  <div class="card"><video data-autoplay muted loop playsinline preload="metadata" width="1920" height="1080" poster="assets/poster.jpg" src="assets/harness.mp4"
+    aria-label="The harness at work on one episode: the task, the goal step, seven turns of the loop between model and robot, and the end"></video></div>
+  <figcaption>All of mini-RUA, on one real episode. The task is one sentence. One call writes down what done will look like. Then the model and the
+    robot take turns until the model says finish. The images and replies are the episode's own: Opus 5.6 on LIBERO, 7 turns, 46 seconds, $0.13.</figcaption>
+</figure>
+
+<p>A robot-use agent is a general-purpose model that looks through a robot's cameras and tells the robot what to do. Today each
+model comes with its maker's own agent: GPT models run in Codex, Claude models in Claude Code. These agents are large, and each is
+built around one family of models.</p>
+<p>mini-RUA is a common starting point: a simple, universal harness for any vision model and any robot. Because the harness is the
+same for every model, models can be compared inside it. Against each model's default harness it solves about as many episodes, for
+82% to 101% of the cost.</p>
+<div class="stats">
+  <div class="stat ac"><div class="v">100</div><div class="k">lines of Python<br>in the loop</div></div>
+  <div class="stat"><div class="v">14</div><div class="k">models run in<br>the same loop</div></div>
+  <div class="stat"><div class="v">7</div><div class="k">benchmarks, against<br>Codex and Claude Code</div></div>
+  <div class="stat"><div class="v">82–101<small>%</small></div><div class="k">of the default<br>harness's cost</div></div>
 </div>
-<p class="cap"><b>Figure 1.</b> LIBERO's test set: success rate against cost per episode (log scale). Each model is two circles, open in its
-default harness and blue in mini-RUA, on the same episodes. Up and to the left is better. GPT-6 Astra and Opus 5.5 solve more for
-less. The two newer models solve as many as in their default harness, for 89% (GPT-6.2 Astra) and 101% (Opus 5.6) of its cost.</p>
 
 <h2 id="why">What it is for</h2>
-<p>A robot-use agent is a general-purpose model that looks at a robot's cameras and tells the robot what to do. Today each model
-comes with its maker's own agent: GPT models run in Codex, Claude models in Claude Code. These agents are large, and each is built
-around one family of models. That makes two things hard. It is not obvious how to put a new model on a robot. And when two models
-differ, you cannot tell how much of the difference is the model and how much is the harness around it.</p>
-<p>mini-RUA is our proposal for a common starting point. It has three goals.</p>
+<p>Two things are hard today. It is not obvious how to put a new model on a robot. And when two models differ, you cannot tell how
+much of the difference is the model and how much is the harness around it. mini-RUA has three goals.</p>
 <ul class="take">
   <li><b>Simple.</b> The whole agent is one conversation and a loop of 100 lines. You can read it in one sitting and change it in
     an afternoon.</li>
   <li><b>Universal.</b> A model is anything with one <code>chat</code> method and a robot is four methods, so any vision model can
-    drive any robot. The same harness can then compare models on equal terms.</li>
+    drive any robot, and the same harness compares models on equal terms.</li>
   <li><b>A strong baseline.</b> It should solve about as many tasks as a model's default harness and cost a little less, so that
     anything more elaborate has something small to beat.</li>
 </ul>
@@ -124,10 +143,11 @@ object poses, no simulator state, no signal that the task is done. It has to say
 check the scene it left behind. All experiments in this post are in simulation.</p>
 
 <h2 id="harness">The whole harness</h2>
-<div class="card"><img src="assets/fig_harness.png" alt="The harness: task, goal step, the loop with model and robot, optional finish check, done; and one turn of a real episode"></div>
-<p class="cap"><b>Figure 2.</b> Top: all of mini-RUA. Blue is what the harness adds; the model and the robot are yours. Bottom: one
-turn of a real LIBERO episode (Opus 5.6, solved in 7 turns and 46 seconds for $0.13): the two images and the state the model was
-sent, its reply, and the robot's answer.</p>
+<figure class="reveal">
+  <div class="card pad"><img src="assets/fig_harness.png" alt="The harness: task, goal step, the loop with model and robot, optional finish check, done; and one turn of a real episode"></div>
+  <figcaption><b>Figure 1.</b> Top: every part of mini-RUA. Blue is what the harness adds; the model and the robot are yours. Bottom: turn 4
+    of the episode in the clip above: the two images the model was sent, its reply, and the robot's answer.</figcaption>
+</figure>
 <p>Every turn, the robot hands over its camera images and its state. The model replies with JSON commands. The robot runs them
 and reports one line for each. That is the loop:</p>
 <pre>def run(task, model, robot, hints="", turns=60):
@@ -149,9 +169,8 @@ and reports one line for each. That is the loop:</p>
     return "turn_limit"</pre>
 <p>A <b>model</b> is anything with one method, <code>chat(messages, system)</code>. A <b>robot</b> is four:
 <code>describe()</code>, <code>observe()</code>, <code>act(command)</code> and <code>stop()</code>. The commands are the robot's
-own; the loop passes the model's JSON through and owns only <code>{"finish": true}</code>. So nothing in it assumes an arm, a gripper
-or an action space, and the same loop drove a Panda in LIBERO, four arms in robosuite, a mobile manipulator in RoboCasa and two arms
-in RoboTwin without a change.</p>
+own. The loop passes the model's JSON through and owns only <code>{"finish": true}</code>, so nothing in it assumes an arm, a
+gripper or an action space.</p>
 <p>Two short files sit around the loop. The <b>goal step</b> is one call before the first move: from the first images it writes down
 which thing each word of the task names and what done will look like. The <b>finish check</b> is optional: when the model says
 finish, a fresh call with only the task and the current images takes a second look. There is no planner, no skill library and no
@@ -159,134 +178,173 @@ perception model.</p>
 
 <h2 id="results">Against each model's default harness</h2>
 <p>The fair opponent for a harness is the same model in the harness its maker ships: Codex for GPT models, Claude Code for Opus. We
-gave both the same robot adapter and ran them on the same episodes of seven benchmarks:
-<a href="https://github.com/Lifelong-Robot-Learning/LIBERO">LIBERO</a>,
-<a href="https://github.com/sylvestf/LIBERO-plus">LIBERO-Plus</a>, <a href="https://github.com/Zxy-MLlab/LIBERO-PRO">LIBERO-PRO</a>,
-<a href="https://liberomax.github.io/">LIBERO-MAX</a>, <a href="https://robosuite.ai/">robosuite</a> with four different arms,
-<a href="https://robocasa.ai/">RoboCasa</a> and RoboTwin 2.0. For LIBERO we use its full test set, 2,000 episodes (40 tasks with 50
-initial states each), with all four models. Figure 3 has every pair.</p>
-<div class="card"><img src="assets/fig_overview.png" alt="Seven panels, one per benchmark: success rate against cost per episode on a log scale, each model in its default harness and in mini-RUA"></div>
-<p class="cap"><b>Figure 3.</b> Every benchmark, one panel each, all with the same axes: success rate against cost per episode (log scale).
-Open circles are the default harness, blue circles are mini-RUA, as in Figure 1. n is the number of episodes.</p>
+gave both the same robot adapter and ran them on the same episodes. We start with
+<a href="https://github.com/Lifelong-Robot-Learning/LIBERO">LIBERO</a> and its full test set: 2,000 episodes, 40 tasks with 50
+initial states each, for all four models.</p>
+<figure class="reveal">
+  <div class="card pad">
+    <p class="say">More solved for less with GPT-6 Astra and Opus 5.5. The same for less, or for the same, with the two newest models.</p>
+    <p class="how">Each arrow goes from a model in its default harness to the same model in mini-RUA.</p>
+    <img src="assets/fig_headline.png" alt="LIBERO's test set: success rate against cost per episode on a log scale, each model in its default harness and in mini-RUA">
+  </div>
+  <figcaption><b>Figure 2.</b> LIBERO's test set: success rate against cost per episode. Up and to the left is better. The cost axis is
+    logarithmic, so equal percentage savings have equal lengths. GPT-6 Astra runs with mini-RUA's optional finish check.</figcaption>
+</figure>
+<p>GPT-6 Astra goes from 63.6% in Codex to 71.5% in mini-RUA, and its cost per episode falls from $1.42 to $1.16. Opus 5.5 goes from
+849 to 979 of the 2,000 episodes, for $0.79 instead of $0.95. With GPT-6.2 Astra and Opus 5.6 the default harnesses are already
+strong, and mini-RUA solves as many: 1,584 against 1,561, and 1,871 against 1,864. GPT-6.2 Astra costs 11% less in mini-RUA;
+Opus 5.6 costs about the same.</p>
+<p>Six more benchmarks ask whether this holds away from LIBERO:
+<a href="https://github.com/sylvestf/LIBERO-plus">LIBERO-Plus</a>, <a href="https://github.com/Zxy-MLlab/LIBERO-PRO">LIBERO-PRO</a>
+and <a href="https://liberomax.github.io/">LIBERO-MAX</a>, which perturb the scenes; <a href="https://robosuite.ai/">robosuite</a>
+with four different arms; <a href="https://robocasa.ai/">RoboCasa</a>, a mobile manipulator in a kitchen; and RoboTwin 2.0, with
+two arms. The loop is the same in all of them.</p>
+<figure class="reveal">
+  <div class="card pad">
+    <p class="say">Level on most benchmarks, ahead on some, behind on one.</p>
+    <p class="how">Seven benchmarks, four models, 28 pairs. Open circles are the default harness, blue circles are mini-RUA.</p>
+    <img src="assets/fig_overview.png" alt="Seven panels, one per benchmark: success rate against cost per episode on a log scale, each model in its default harness and in mini-RUA">
+  </div>
+  <figcaption><b>Figure 3.</b> Every benchmark, one panel each, all with the same axes as Figure 2. n is the number of episodes.</figcaption>
+</figure>
 <ul class="take">
   <li><b>It solves about as many episodes.</b> In 21 of the 28 pairs the difference is within the noise. mini-RUA is clearly ahead
-    in 6 and clearly behind in 1 (Opus 5.5 on the robosuite arms).</li>
-  <li><b>It costs a little less with most models.</b> Over all of a model's benchmarks it costs 82% (GPT-6 Astra), 87% (Opus 5.5), 90% (GPT-6.2 Astra) and 101% (Opus 5.6)
-    of the default harness. Pair by pair the range is 72% to 151%, and it is lower in 16 of
-    the 28: in 13 of 16 on LIBERO and its harder variants, in 3 of 12 on the other robots.</li>
-  <li><b>It takes about as long, or longer.</b> The median time per episode is shorter in 6 of the 28 pairs.</li>
+    in 6 and clearly behind in 1, Opus 5.5 on the robosuite arms.</li>
+  <li><b>It costs a little less with most models.</b> It is cheaper in 16 of the 28 pairs: in 13 of 16 on LIBERO and its
+    variants, in 3 of 12 on the other robots. Pair by pair the cost is 72% to 151% of the default harness's.</li>
+  <li><b>It is not faster.</b> The median time per episode is shorter in 6 of the 28 pairs.</li>
 </ul>
-<p>Each model over all of its benchmarks:</p>
-<div class="card"><img src="assets/fig_pooled.png" alt="Per model, over all of its benchmarks: success rate and cost per episode, the default harness beside mini-RUA"></div>
-<p class="cap"><b>Figure 4.</b> Each model over every episode it ran in both harnesses: success rate on the left, cost per episode on
-the right. Grey is the default harness, blue is mini-RUA; the difference is written above each pair.</p>
-<table class="rel">
-  <tr><th>Model</th><th class="n">Episodes</th><th class="n">Solved, default</th><th class="n own">Solved, mini-RUA</th><th class="n">Difference, points</th><th class="n">Cost</th></tr>
-  <tr><td>GPT-6 Astra</td><td class="n">2,562</td><td class="n">62.1%</td><td class="n own"><b>71.1%</b></td><td class="n">+9.0 (+7.0 to +10.9)</td><td class="n">82%</td></tr>
-  <tr><td>Opus 5.5</td><td class="n">2,562</td><td class="n">42.7%</td><td class="n own"><b>47.8%</b></td><td class="n">+5.1 (+2.9 to +7.2)</td><td class="n">87%</td></tr>
-  <tr><td>Opus 5.6</td><td class="n">2,562</td><td class="n">92.3%</td><td class="n own"><b>92.7%</b></td><td class="n">+0.3 (−0.8 to +1.4)</td><td class="n">101%</td></tr>
-  <tr><td>GPT-6.2 Astra</td><td class="n">2,562</td><td class="n">77.0%</td><td class="n own last"><b>77.2%</b></td><td class="n">+0.2 (−1.6 to +2.0)</td><td class="n">90%</td></tr>
-</table>
-<p>The better success rate of each row is in bold. Brackets are 95% intervals; cost is a share of the default harness's. The picture is clearest with GPT-6 Astra: nine points more, for
-about four fifths of the money. With the two newest models the default harnesses are already very good, and mini-RUA is level with both:
-+0.2 points with GPT-6.2 Astra for 90% of the cost, +0.3 with Opus 5.6 for 101%. One caveat holds for all four: LIBERO is 2,000 of each
-model's 2,562 episodes, so these numbers are mostly LIBERO's. With the seven benchmarks weighted equally the differences are
-+10.9 (GPT-6 Astra), −2.5 (GPT-6.2 Astra), −2.4 (Opus 5.5) and −0.1 (Opus 5.6) points, only the first outside its interval,
-and Opus 5.5 is behind Claude Code on the three other robots, clearly so on the robosuite arms.</p>
+<figure class="reveal">
+  <div class="card pad">
+    <p class="say">Over all seven benchmarks: the same success or better, and cheaper with three of the four models.</p>
+    <p class="how">Grey is the default harness, blue is mini-RUA.</p>
+    <img src="assets/fig_pooled.png" alt="Per model, over all of its benchmarks: success rate and cost per episode, the default harness beside mini-RUA">
+  </div>
+  <figcaption><b>Figure 4.</b> Each model over every episode it ran in both harnesses: success rate on the left, cost per episode on
+    the right. The difference is written above each pair.</figcaption>
+</figure>
+<div class="tw"><table class="rel">
+  <tr><th>Model</th><th class="n">Solved, default harness</th><th class="n own">Solved, mini-RUA</th><th class="n">Difference</th><th class="n">Cost</th></tr>
+  <tr><td>GPT-6 Astra</td><td class="n">62.1%</td><td class="n own"><b>71.1%</b></td><td class="n">+9.0 points</td><td class="n">82%</td></tr>
+  <tr><td>Opus 5.5</td><td class="n">42.7%</td><td class="n own"><b>47.8%</b></td><td class="n">+5.1</td><td class="n">87%</td></tr>
+  <tr><td>Opus 5.6</td><td class="n">92.3%</td><td class="n own">92.7%</td><td class="n">+0.3</td><td class="n">101%</td></tr>
+  <tr><td>GPT-6.2 Astra</td><td class="n">77.0%</td><td class="n own last">77.2%</td><td class="n">+0.2</td><td class="n">90%</td></tr>
+</table></div>
+<p>Cost is mini-RUA's as a share of the default harness's. The picture is clearest with GPT-6 Astra: nine points more, for about
+four fifths of the money. With the two newest models mini-RUA is level, and GPT-6.2 Astra is a tenth cheaper.</p>
+<p>One caveat holds for all four. LIBERO is 2,000 of each model's 2,562 episodes, so these numbers are mostly LIBERO's. With the
+seven benchmarks weighted equally the differences are +10.9 points for GPT-6 Astra, −2.5 for GPT-6.2 Astra, −2.4 for Opus 5.5 and
+−0.1 for Opus 5.6, and only the first is a clear difference. Opus 5.5 is behind Claude Code on the three other robots.</p>
 
 <h2 id="models">One harness, many models</h2>
 <p>Nothing in the loop belongs to one model, so the same harness can rank models. We ran fourteen of them through it on the same 40
-LIBERO episodes (tasks 0 to 9 of each of the four suites, one initial state each). Nothing was changed per model except what the
-note says.</p>
-<table>
-  <tr><th>Model</th><th class="n">Solved of 40</th><th class="n">Cost per episode</th><th class="n">Median time</th><th>Note</th></tr>
-  <tr><td>Opus 5.6</td><td class="n">38</td><td class="n">$0.39</td><td class="n">84 s</td><td></td></tr>
-  <tr><td>Sonnet 5.6</td><td class="n">36</td><td class="n">$0.38</td><td class="n">191 s</td><td></td></tr>
-  <tr><td>GPT-6.2 Astra</td><td class="n">31</td><td class="n">$0.45</td><td class="n">53 s</td><td></td></tr>
-  <tr><td>GPT-6 Astra</td><td class="n">31</td><td class="n">$1.13</td><td class="n">108 s</td><td>with the finish check</td></tr>
-  <tr><td>Fable 5.2</td><td class="n">26</td><td class="n">$1.55</td><td class="n">282 s</td><td></td></tr>
-  <tr><td>GPT-6.2 Sol</td><td class="n">24</td><td class="n">$0.24</td><td class="n">102 s</td><td></td></tr>
-  <tr><td>Opus 5.5</td><td class="n">18</td><td class="n">$0.86</td><td class="n">271 s</td><td></td></tr>
-  <tr><td>GPT-6.1 Terra</td><td class="n">8</td><td class="n">$0.05</td><td class="n">114 s</td><td></td></tr>
-  <tr><td>Grok 4.7</td><td class="n">3</td><td class="n">$3.82</td><td class="n">753 s</td><td></td></tr>
-  <tr><td>Haiku 5.5</td><td class="n">2</td><td class="n">$0.02</td><td class="n">152 s</td><td></td></tr>
-  <tr><td>Gemma 3 27B</td><td class="n">0</td><td class="n">$0.02</td><td class="n">87 s</td><td>images of 6 to 12 turns</td></tr>
-  <tr><td>Qwen3-VL 235B</td><td class="n">0</td><td class="n">$0.35</td><td class="n">381 s</td><td>images of 6 to 12 turns</td></tr>
-  <tr><td>Kimi K2.5</td><td class="n">0</td><td class="n">$1.25</td><td class="n">807 s</td><td>images of 6 to 12 turns</td></tr>
-  <tr><td>Nova Pro</td><td class="n">0</td><td class="n">$1.85</td><td class="n">212 s</td><td>reply cap 8,192</td></tr>
-</table>
+LIBERO episodes: tasks 0 to 9 of each of the four suites, one initial state each.</p>
+<div class="tw"><table>
+  <tr><th>Model</th><th>Solved of 40</th><th class="n">Cost per episode</th><th class="n">Median time</th></tr>
+  <tr><td>Opus 5.6</td><td><span class="bar" style="width:133px"></span>38</td><td class="n">$0.39</td><td class="n">84 s</td></tr>
+  <tr><td>Sonnet 5.6</td><td><span class="bar" style="width:126px"></span>36</td><td class="n">$0.38</td><td class="n">191 s</td></tr>
+  <tr><td>GPT-6.2 Astra</td><td><span class="bar" style="width:108.5px"></span>31</td><td class="n">$0.45</td><td class="n">53 s</td></tr>
+  <tr><td>GPT-6 Astra</td><td><span class="bar" style="width:108.5px"></span>31</td><td class="n">$1.13</td><td class="n">108 s</td></tr>
+  <tr><td>Fable 5.2</td><td><span class="bar" style="width:91px"></span>26</td><td class="n">$1.55</td><td class="n">282 s</td></tr>
+  <tr><td>GPT-6.2 Sol</td><td><span class="bar" style="width:84px"></span>24</td><td class="n">$0.24</td><td class="n">102 s</td></tr>
+  <tr><td>Opus 5.5</td><td><span class="bar" style="width:63px"></span>18</td><td class="n">$0.86</td><td class="n">271 s</td></tr>
+  <tr><td>GPT-6.1 Terra</td><td><span class="bar" style="width:28px"></span>8</td><td class="n">$0.05</td><td class="n">114 s</td></tr>
+  <tr><td>Grok 4.7</td><td><span class="bar" style="width:10.5px"></span>3</td><td class="n">$3.82</td><td class="n">753 s</td></tr>
+  <tr><td>Haiku 5.5</td><td><span class="bar" style="width:7px"></span>2</td><td class="n">$0.02</td><td class="n">152 s</td></tr>
+  <tr><td>Gemma 3 27B</td><td><span class="bar z" style="width:2px"></span>0</td><td class="n">$0.02</td><td class="n">87 s</td></tr>
+  <tr><td>Qwen3-VL 235B</td><td><span class="bar z" style="width:2px"></span>0</td><td class="n">$0.35</td><td class="n">381 s</td></tr>
+  <tr><td>Kimi K2.5</td><td><span class="bar z" style="width:2px"></span>0</td><td class="n">$1.25</td><td class="n">807 s</td></tr>
+  <tr><td>Nova Pro</td><td><span class="bar z" style="width:2px"></span>0</td><td class="n">$1.85</td><td class="n">212 s</td></tr>
+</table></div>
 <p>The spread is wide, from 38 of 40 down to none. The seven models from GPT-6.1 Terra down do not get these tasks done, and most
 of them say finish and are wrong: Haiku 5.5 said finish in 39 episodes and was right in 2. On these tasks the model matters far more
 than the harness around it, and a small harness makes that easy to see. mini-RUA comes with adapters for OpenAI-compatible servers,
 Anthropic, Gemini, Amazon Bedrock and LiteLLM; every run in this post went through Bedrock.</p>
 
 <h2 id="parts">What each part adds</h2>
-<div class="card"><img src="assets/fig_components.png" alt="GPT-6 Astra on 400 LIBERO episodes: success rate, cost and median time for Codex and for mini-RUA with one part added per row"></div>
-<p class="cap"><b>Figure 5.</b> One model, GPT-6 Astra, on 400 LIBERO episodes. The first row is the model in Codex, its default harness; each later
-row adds one part to mini-RUA. Success rate is blue (higher is better); cost is red and time is green (lower is better). Lines are 95%
-intervals.</p>
-<p>The loop alone is cheap and fast, but it solves 54.5% where Codex solves 64.8%. The finish check and the goal step add about six
-points each. Keeping the images of more turns in the conversation brings the released setting to 69.2%, for 89% of Codex's cost. The
-price is time: a median of 137 seconds an episode against 105.</p>
-<p>Figure 5 uses 400 of LIBERO's 2,000 test episodes, the first ten initial states of every task: each setting had to be run
-on the same episodes, and these are the ones we looked at while choosing the parts. On the other 1,600 episodes, which we ran only
+<figure class="reveal">
+  <div class="card pad">
+    <p class="say">The loop alone is cheap and fast. The goal step and the finish check make it solve more than Codex.</p>
+    <p class="how">One model, GPT-6 Astra, on 400 LIBERO episodes. Each row adds one part.</p>
+    <img src="assets/fig_components.png" alt="GPT-6 Astra on 400 LIBERO episodes: success rate, cost and median time for Codex and for mini-RUA with one part added per row">
+  </div>
+  <figcaption><b>Figure 5.</b> The first row is the model in Codex, its default harness; each later row adds one part to mini-RUA.
+    Success rate is blue (higher is better); cost is red and time is green (lower is better).</figcaption>
+</figure>
+<p>The loop alone solves 54.5% where Codex solves 64.8%. The finish check and the goal step add about six points each. Keeping the
+images of more turns in the conversation brings the released setting to 69.2%, for 89% of Codex's cost. The price is time: a
+median of 137 seconds an episode against 105.</p>
+<p>Figure 5 uses 400 of LIBERO's 2,000 test episodes, the first ten initial states of every task: each setting had to be run on
+the same episodes, and these are the ones we looked at while choosing the parts. On the other 1,600 episodes, which we ran only
 after the setting was fixed, the released setting solves 72.1% and Codex 63.3%.</p>
 <p>Models differ in what they need. GPT-6 Astra says finish too early: without the finish check it drops from 69.2% to 57.2%. With
-the two newest models the check adds little (+2.0 points for GPT-6.2 Astra, +0.5 for Opus 5.6), so it is a switch and not a default.
-The goal step adds 3.5 to 8.8 points with each of the four.</p>
+the two newest models the check adds little, +2.0 points for GPT-6.2 Astra and +0.5 for Opus 5.6, so it is a switch and not a
+default. The goal step adds 3.5 to 8.8 points with each of the four.</p>
 
 <h2 id="lessons">What we learned</h2>
-<ul class="take">
+<ol class="learn">
   <li><b>Write the goal down first.</b> The most useful part around the loop is one call before the first move. From the first
     images it says which object each word of the task means and what done will look like. It added 3.5 to 8.8 points with each of
     the four models, and it cut GPT-6.2 Astra's wrong finishes from 104 to 57 in 400 episodes.</li>
   <li><b>Saying "done" is the hard part.</b> Nothing tells a real robot that the task is finished, so the model has to decide. In
     the plain loop GPT-6 Astra said finish too early in 118 of 400 episodes. A finish check, a fresh call that sees only the task
-    and the current images, brought that to 85 and added 5.8 points. With the two newest models the same check adds 0.5 to 2.0
-    points, so it is a switch and not a default.</li>
+    and the current images, brought that to 85 and added 5.8 points.</li>
   <li><b>Never rewrite the conversation.</b> Our first version dropped old images every few turns to read fewer tokens. It did read
     fewer, and it cost more. Providers cache a prompt only as an exact prefix, so every cut made the rest of the history full price
     again, and that re-reading was 12% to 31% of the bill. Codex and Claude Code read two to five times as many tokens as we did,
-    but 92% to 98% of them from cache. The released loop only appends and keeps the images of 16 to 32 turns; for GPT-6.2 Astra the
-    share of input read from cache went from 64% to 86%. Fewer tokens is not the same as less money.</li>
+    but 92% to 98% of them from cache. The released loop only appends. Fewer tokens is not the same as less money.</li>
   <li><b>Leave room to think.</b> Hidden reasoning counts toward the reply limit. With a limit of 4,096 output tokens, Opus 5.6 had
     178 of its 425 replies on one drawer task cut off and solved 0 of 10 episodes. With 16,384 it solved 6 of 10.</li>
-  <li><b>Let the robot define its own commands.</b> The loop passes the model's JSON to the robot and owns only
-    <code>{"finish": true}</code>. It assumes no arm, gripper or action space, so the same 100 lines drove a Panda in LIBERO, four
-    arms in robosuite, a mobile manipulator in RoboCasa and two arms in RoboTwin.</li>
+  <li><b>Let the robot define its own commands.</b> The loop assumes no arm, gripper or action space, so the same 100 lines drove a
+    Panda in LIBERO, four arms in robosuite, a mobile manipulator in RoboCasa and two arms in RoboTwin.</li>
   <li><b>Most additions did not pay.</b> We also tried a memory of lessons carried from one episode to the next, and extra rules
-    in the prompt such as "never grasp where you have not looked" and "say what you see first". The memory helped on the kind of
-    episode it was written on and hurt elsewhere; the rules did nothing or hurt. We took them out. Each part that stayed had to
-    earn its place in Figure 5.</li>
-</ul>
+    in the prompt such as "never grasp where you have not looked". The memory helped on the kind of episode it was written on and
+    hurt elsewhere; the rules did nothing or hurt. We took them out. Each part that stayed had to earn its place in Figure 5.</li>
+</ol>
 
 <h2 id="code">Code and data</h2>
-<table>
+<div class="tw"><table>
   <tr><th>What</th><th>Where</th></tr>
-  <tr><td>Code: the loop, model and robot adapters, benchmark runners (MIT licence)</td><td><a href="https://github.com/yunbeiz/mini-RUA">github.com/yunbeiz/mini-RUA</a></td></tr>
-  <tr><td>All 28 pairs, and a table of fourteen models</td><td><a href="https://github.com/yunbeiz/mini-RUA/blob/main/docs/release-results.md">docs/release-results.md</a></td></tr>
-  <tr><td>Every episode behind the figures (20,561 rows)</td><td><a href="https://github.com/yunbeiz/mini-RUA/blob/main/results/release_setting_episodes.csv">results/release_setting_episodes.csv</a></td></tr>
-</table>
+  <tr><td class="w">Code: the loop, model and robot adapters, benchmark runners (MIT licence)</td><td><a href="https://github.com/yunbeiz/mini-RUA">github.com/yunbeiz/mini-RUA</a></td></tr>
+  <tr><td class="w">All 28 pairs, and the runs of the fourteen models</td><td><a href="https://github.com/yunbeiz/mini-RUA/blob/main/docs/release-results.md">docs/release-results.md</a></td></tr>
+  <tr><td class="w">Every episode behind the figures (20,561 rows)</td><td><a href="https://github.com/yunbeiz/mini-RUA/blob/main/results/release_setting_episodes.csv">release_setting_episodes.csv</a></td></tr>
+</table></div>
 <pre>pip install -e .
 minirua demo                                  # a toy world and a scripted model: no key, no simulator
 minirua run "put the cup on the shelf" --robot my_robot:Arm --model openai/gpt-6.2-astra</pre>
+<p>mini-RUA borrows its idea and its name from <a href="https://github.com/SWE-agent/mini-swe-agent">mini-SWE-agent</a>.</p>
 
-<footer>
-  <p>mini-RUA borrows its idea and its name from <a href="https://github.com/SWE-agent/mini-swe-agent">mini-SWE-agent</a>.</p>
+<h2 id="cite">Citation</h2>
 <pre>@misc{zhang2026minirua,
   title  = {mini-RUA: A Minimal Robot-Use Agent},
   author = {Zhang, Yunbei},
   year   = {2026},
   url    = {https://github.com/yunbeiz/mini-RUA}
 }</pre>
+
+<footer>
+  <span><a href="https://yunbeizhang.github.io/blog/">All posts</a> &nbsp;·&nbsp; <a href="#top">Back to top</a></span>
+  <span class="views" id="vercount_container_page_pv" style="display:none"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.2 8S3.7 3.4 8 3.4 14.8 8 14.8 8 12.3 12.6 8 12.6 1.2 8 1.2 8Z"/><circle cx="8" cy="8" r="2.1"/></svg><span id="vercount_value_page_pv"></span> views</span>
 </footer>
 </main>
-</div>
 <script>
-// highlight the section in view
+// the contents row: underline the section in view
 const links = [...document.querySelectorAll("#toc a")], secs = links.map(a => document.querySelector(a.getAttribute("href")));
-addEventListener("scroll", () => { let k = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < 120) k = i; });
-  links.forEach((a, i) => a.classList.toggle("on", i === k)); }, {passive: true});
+const mark = () => { let k = -1; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < 130) k = i; });
+  links.forEach((a, i) => a.classList.toggle("on", i === k)); };
+addEventListener("scroll", mark, {passive: true}); mark();
+// clips play while they are in view; figures come in once
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.querySelectorAll("video[data-autoplay]").forEach(v => {
+  if (calm || !("IntersectionObserver" in window)) { v.controls = true; return; }
+  new IntersectionObserver(es => es.forEach(e => { e.isIntersecting ? v.play().catch(() => { v.controls = true; }) : v.pause(); }), {threshold: 0.35}).observe(v);
+});
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold: 0.12});
+  document.querySelectorAll(".reveal").forEach(f => io.observe(f));
+} else document.querySelectorAll(".reveal").forEach(f => f.classList.add("in"));
 </script>
+<!-- page views (vercount.one, the counter the home page uses) -->
+<script defer src="https://events.vercount.one/js"></script>
 </body>
 </html>
