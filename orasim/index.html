@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>OraSim: Fine-tuning Ora for Simulation Benchmarks · Yunbei Zhang</title>
-<meta name="description" content="We fine-tune Amazon FAR's 9B real-time robot model Ora on simulation benchmarks and release the checkpoints. 96.5% on LIBERO, 79.6% on LIBERO-Plus, 52.9% on LIBERO-MAX.">
+<meta name="description" content="We fine-tune Amazon FAR's 9B real-time robot model Ora on simulation benchmarks and release the checkpoints. 96.5% on LIBERO, 79.6% on LIBERO-Plus, 52.9% on LIBERO-MAX, 48.4% on RoboCasa.">
 <meta property="og:title" content="OraSim: Fine-tuning Ora for Simulation Benchmarks">
-<meta property="og:description" content="Ora reaches 96.5% on LIBERO after fine-tuning, but 52.9% on LIBERO-MAX, where the scene changes during the task, and almost 0% when two objects swap places.">
+<meta property="og:description" content="Ora reaches 96.5% on LIBERO after fine-tuning, but 52.9% on LIBERO-MAX, where the scene changes during the task, and 48.4% on RoboCasa's kitchen tasks, level with other policies that predict only actions.">
 <meta property="og:image" content="https://yunbeizhang.github.io/orasim/assets/fig_overview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -79,11 +79,11 @@ footer{margin-top:60px; padding-top:18px; border-top:1px solid var(--line); font
 <div class="layout">
 <aside class="side"><nav id="toc">
   <span class="h">Contents</span>
-  <a href="#why">Why Ora</a><a href="#method">How we fine-tuned</a><a href="#features">Ora's features on LIBERO</a><a href="#libero">Results on LIBERO</a><a href="#robust">Perturbed scenes</a><a href="#max">When the world changes</a><a href="#takeaways">Takeaways</a><a href="#resources">Code and models</a>
+  <a href="#why">Why Ora</a><a href="#method">How we fine-tuned</a><a href="#features">Ora's features on LIBERO</a><a href="#libero">Results on LIBERO</a><a href="#robust">Perturbed scenes</a><a href="#max">When the world changes</a><a href="#robocasa">RoboCasa</a><a href="#tried">What we tried on RoboCasa</a><a href="#compute">Compute</a><a href="#takeaways">Takeaways</a><a href="#resources">Code and models</a>
 </nav></aside>
 <main>
 <div class="crumb"><a href="https://yunbeizhang.github.io/blog/">Blog</a> › OraSim</div>
-<div class="date">Dec 22, 2026</div>
+<div class="date">Dec 22, 2026 · updated Dec 26 with RoboCasa</div>
 <h1>OraSim: Fine-tuning Ora for Simulation Benchmarks</h1>
 <div class="authors"><a href="https://yunbeizhang.github.io/">Yunbei Zhang</a>, Haiyang Wang</div>
 <div class="chips">
@@ -93,7 +93,8 @@ footer{margin-top:60px; padding-top:18px; border-top:1px solid var(--line); font
 </div>
 <p class="dek">Ora is Amazon FAR's 9B real-time robot model. We fine-tune it on simulation benchmarks and release the checkpoints.
 It reaches 96.5% on LIBERO and 79.6% on LIBERO-Plus, but 52.9% on LIBERO-MAX, where the scene changes during the task, and it
-almost never succeeds when two objects swap places.</p>
+almost never succeeds when two objects swap places. On RoboCasa's 24 kitchen tasks it reaches 48.4%, level with other policies
+that predict only actions.</p>
 
 <div class="card hero">
   <div class="head"><span class="title">OraSim / ora_libero</span><span class="label">Success rate, %</span></div>
@@ -116,7 +117,7 @@ almost never succeeds when two objects swap places.</p>
 <p><a href="https://github.com/amazon-far/Ora">Ora</a> is built differently from most vision-language-action models: it keeps a whole
 episode in one conversation (up to 1M tokens), decides when to reason and when to act, and controls a bimanual robot at 30 Hz. Its release
 targets one robot and reports no benchmark scores. We wanted to know how such a model does on standard simulation benchmarks once
-fine-tuned, and which of its features survive. LIBERO is the first benchmark we release.</p>
+fine-tuned, and which of its features survive. We have released checkpoints for LIBERO and RoboCasa so far; RoboTwin 2.0 is next.</p>
 
 <h2 id="method">How we fine-tuned</h2>
 <p><b>A codec for one arm.</b> Ora writes actions through a learned codec that turns a chunk of actions into a few tokens. Its codec
@@ -165,7 +166,7 @@ the previous chunk. Training each step on its own (task, current images and stat
 <p><b>Average several samples.</b> Discrete action tokens are easy to memorize: a quarter of a millimetre changes most codes, and validation
 loss starts rising after about 1,000 steps. At inference we draw 8 chunks at temperature 1.0, average them, and re-plan after every action.</p>
 <p>The released model is a full fine-tune of all 9B parameters on <a href="https://huggingface.co/datasets/lerobot/libero">lerobot/libero</a>
-(1,693 demonstrations) for 6,000 steps on 7 GPUs, with the weights of the last three checkpoints averaged. We also release a LoRA
+(1,693 demonstrations) for 6,000 steps on 7 A800 GPUs (80 GB), about 13 hours, with the weights of the last three checkpoints averaged. We also release a LoRA
 (rank 32) adapter trained the same way, which fits on 40 GB GPUs.</p>
 <div class="card"><img src="assets/fig_recipe.svg" alt="LIBERO success rate after each change to the recipe"></div>
 <p class="cap"><b>Figure 3.</b> LIBERO success rate after each change. Each row adds one change; the number of evaluation episodes is on the right.</p>
@@ -223,6 +224,81 @@ target object moves during the episode, success falls from 71.1% to 22.0%, and w
 before the change was triggered; they are counted, as in LIBERO-MAX's own summary. On the benchmark's 800-case Lite split, the same run
 scores 68.6% Base and 52.6% Dynamic.</p>
 
+<h2 id="robocasa">RoboCasa: kitchen tasks</h2>
+<p><a href="https://robocasa.ai">RoboCasa</a> has 24 kitchen tasks for a mobile manipulator: opening and closing doors and drawers,
+turning knobs, levers and buttons, using a coffee machine, and moving objects between counters, sinks, stoves, cabinets and a
+microwave. We follow <a href="https://doi.org/10.48550/arXiv.2601.16163">Cosmos Policy</a>'s setup throughout: its release of about
+50 human demonstrations per task (the successful ones), three cameras (left, right and wrist) at 224×224 and a 9-D state for training,
+and its evaluation for testing, 50 trials per task and seed in five held-out kitchens with objects the robot has not seen, over seeds
+195, 196 and 197 (3,600 episodes).</p>
+<p>The recipe is LIBERO's, unchanged: a codec trained on RoboCasa's 7-D arm actions (10 actions in 10 tokens), one step per
+conversation, image augmentation and a full fine-tune, here for 8,000 steps at batch 512, about 13 passes over the data. The
+released checkpoint scores <b>48.4%</b> (49.3, 48.4 and 47.5% for the three seeds). Opening and closing things and pressing buttons
+work most of the time; pick and place mostly does not (Figure 8).</p>
+<div class="card"><img src="assets/fig_robocasa_tasks.svg" alt="RoboCasa success per task for the released model, grouped by skill"></div>
+<p class="cap"><b>Figure 8.</b> RoboCasa success per task for the released model, 150 episodes per task (3 seeds × 50), with 95%
+intervals. Doors and drawers average 63.1%, knobs, levers and buttons 64.9%, the coffee machine 42.4% and pick and place 25.2%;
+taking an object out of the microwave or a cabinet succeeds in 5 to 11% of episodes.</p>
+<p><b>Where it stands.</b> Trained on the same 50 demonstrations per task, OraSim lands among the policies that predict only actions:
+π0.5 reaches 52.9% and Cosmos Policy, trained to predict actions only, 44.4%. The models well above them also predict the future or
+see the scene in 3D: Cosmos Policy itself reaches 67.1%, SA-WAM 76.6% and
+<a href="https://doi.org/10.48550/arXiv.2611.31535">Hi3R-VLA</a> 78.8% (Figure 9). Cosmos Policy's ablation shows how much the
+training target matters: with the same demonstrations but without its future-state and value targets, it drops from 67.1% to 44.4%.
+Our data is the same; what differs is what the model is asked to predict.</p>
+<div class="card"><img src="assets/fig_robocasa_compare.svg" alt="RoboCasa success of OraSim and published methods on the same protocol"></div>
+<p class="cap"><b>Figure 9.</b> OraSim against published results on the same protocol (24 tasks, 50 demonstrations per task, 3 seeds),
+as reported in <a href="https://doi.org/10.48550/arXiv.2601.16163">Cosmos Policy</a> (Tables 2 and 5: UVA, Cosmos Policy and its
+actions-only ablation) and <a href="https://doi.org/10.48550/arXiv.2611.31535">Hi3R-VLA</a> (Table 2: FP3, π0.5, SA-WAM, Hi3R-VLA);
+we did not rerun them. The right column says what else a model predicts or takes in besides actions. With six times the data (300
+demonstrations per task), π0 reaches 62.5% and GR00T-N1.5 64.1% (Cosmos Policy, Table 2).</p>
+<p>Ora also writes its actions as discrete tokens, which on this kind of benchmark tends to cost a few points: in
+<a href="https://doi.org/10.48550/arXiv.2604.05014">StarVLA</a>'s comparison of action heads within one codebase on RoboCasa's
+humanoid tabletop variant (a different task set), discrete FAST tokens score 39.0% and continuous heads 43.9 to 48.8%. On LIBERO
+the tokens did not hold Ora back (96.5%).</p>
+
+<h2 id="tried">What we tried on RoboCasa</h2>
+<p>48.4% is the first full run, and it is the checkpoint we release. Before settling on it we tried to raise it in three ways: train
+for longer or shorter, write actions with a finer codec, and change the inference. Each was measured on the 1,200 episodes of seed 195
+(or the part of them a run covered) against the released model on the same episodes, so that differences in scenes and object placement
+cancel out (Figure 10). For scale: running the released model again on another machine changes the outcome of one episode in six,
+but the average by only 0.5 points, so on 1,200 episodes differences of 2 to 3 points are within noise.</p>
+<div class="card"><img src="assets/fig_robocasa_tried.svg" alt="Change in RoboCasa success for each tried setting against the released one, same episodes"></div>
+<p class="cap"><b>Figure 10.</b> What each change did, against the released checkpoint and inference on the same seed-195 episodes.
+Bars are 95% intervals of the paired difference; filled dots differ clearly from zero (exact McNemar test, p &lt; 0.05). Runs
+stopped early cover fewer episodes, all 24 tasks each.</p>
+<ul class="take">
+  <li><b>Longer training does not help.</b> The checkpoint at step 4,000 scores within a point of the one at step 8,000. By the
+    end the model reproduces 99.4% of the training action tokens, while its validation loss rises from 5.1 after 1,000 steps to about
+    9.4: as on LIBERO, it memorizes the demonstrations, and more steps only memorize them better.</li>
+  <li><b>A finer codec does not help either.</b> Replayed through the released codec, 154 of 249 training demonstrations still succeed,
+    against 237 with the recorded actions. Re-encoding the actions at every step and averaging the overlapping chunks, as the policy
+    does at inference, the released codec keeps 188 of them and a codec with 40 tokens per 10 actions 219 (238 without a codec). Yet
+    the policy trained with the 40-token codec scores 3.5 points lower and takes 3.8 times as long per step; with 30 tokens the
+    difference (2.6 points lower) is within noise. Longer token sequences seem harder to predict than the precision they add is
+    worth.</li>
+  <li><b>The released inference is the best we found.</b> Averaging over every chunk that covers a step matters most: using only the
+    newest chunk costs 14.9 points, and weighting recent chunks more costs 9.2. Drawing 16 chunks instead of 8, or sampling at
+    temperature 0.5, makes no clear difference.</li>
+  <li><b>LoRA falls behind here.</b> A rank-32 LoRA adapter trained the same way reaches 36.9% over all 3,600 episodes, 11.5 points
+    below the full fine-tune; on LIBERO the two were within a point.</li>
+</ul>
+<p>Taken together, an action-only policy fine-tuned on 50 demonstrations per task seems to stall at roughly 44 to 53% on RoboCasa,
+whichever model it starts from. Going further would take a different training target, such as future frames and values as in
+Cosmos Policy, or 3D input, rather than more of the same training.</p>
+
+<h2 id="compute">Compute</h2>
+<table>
+  <tr><th></th><th>LIBERO (<code>ora_libero</code>)</th><th>RoboCasa (<code>ora_robocasa</code>)</th></tr>
+  <tr><td>Training data</td><td>1,693 demonstrations, 273,465 frames</td><td>24 tasks × about 50 demonstrations, 306,204 frames</td></tr>
+  <tr><td>Training</td><td>full fine-tune, 6,000 steps at batch 448</td><td>full fine-tune, 8,000 steps at batch 512</td></tr>
+  <tr><td>GPUs</td><td>7 × A800 (80 GB)</td><td>8 × B200</td></tr>
+  <tr><td>Training time</td><td>about 13 hours</td><td>11 h 20 min</td></tr>
+  <tr><td>Evaluation</td><td>2,000 episodes, a little over an hour on the same 7 GPUs</td><td>3,600 episodes, about 7 hours on the same 8 GPUs</td></tr>
+</table>
+<p>Both full fine-tunes shard the model over the GPUs (FSDP2) and need 80 GB-class cards; on the B200s training used about 38 GB per GPU
+at a batch of 64 per GPU. Evaluation fits on 40 GB A100s: each GPU runs one policy server (about 19 GB) shared by a few simulators.
+For comparison, Cosmos Policy trains its RoboCasa model for 45,000 steps at batch 800 on 32 H100s, 48 hours in total.</p>
+
 <h2 id="takeaways">Takeaways</h2>
 <ul class="take">
   <li><b>Ora fine-tunes into a strong LIBERO policy</b> (96.5%), once the codec fits the robot and each step is trained as its own conversation.</li>
@@ -233,23 +309,29 @@ scores 68.6% Base and 52.6% Dynamic.</p>
     swapping two objects leaves 1.2% (LIBERO-PRO) and another starting pose of the robot 33.6% (LIBERO-Plus).</li>
   <li><b>It does not yet react to a changing world.</b> When the target object moves mid-episode, success falls from 71.1% to 22.0%
     (LIBERO-MAX, 1,000 cases).</li>
+  <li><b>On RoboCasa it is an ordinary action-only policy</b> (48.4%). Longer training, a finer codec and more samples did not move it;
+    the policies well above it also predict future frames or take 3D input.</li>
+  <li><b>How the samples are combined matters as much as training.</b> On RoboCasa, acting on the newest chunk alone instead of the average
+    of all chunks costs 15 points; on LIBERO, averaging 8 samples instead of drawing one added about 9.</li>
 </ul>
 
 <div class="card" style="background:#fbf7f3;border-color:#f1e2d6;padding:16px 20px;margin-top:30px">
-  <b>Coming soon.</b> OraSim checkpoints for RoboTwin 2.0 and RoboCasa, which are training and being evaluated now.
+  <b>Coming soon.</b> An OraSim checkpoint for RoboTwin 2.0, which is training and being evaluated now.
 </div>
 
 <h2 id="resources">Code, models and curves</h2>
 <table>
   <tr><th>What</th><th>Where</th></tr>
-  <tr><td>Code: training, codecs, evaluation on LIBERO, LIBERO-MAX, LIBERO-PRO and LIBERO-Plus</td><td><a href="https://github.com/yunbeiz/OraSim">github.com/yunbeiz/OraSim</a></td></tr>
-  <tr><td>Full fine-tune (released model), a standard LeRobot <code>ora</code> policy</td><td><a href="https://huggingface.co/OraSim/ora_libero">OraSim/ora_libero</a></td></tr>
-  <tr><td>LoRA r32 adapter over <code>lerobot/ora</code></td><td><a href="https://huggingface.co/OraSim/ora_libero_lora">OraSim/ora_libero_lora</a></td></tr>
-  <tr><td>Action codec, for further fine-tuning</td><td><a href="https://huggingface.co/OraSim/ora_libero_codec">OraSim/ora_libero_codec</a></td></tr>
-  <tr><td>Training curves of both runs</td><td><a href="https://wandb.ai/yunbei-zhang/OraSim">wandb.ai/yunbei-zhang/OraSim</a></td></tr>
+  <tr><td>Code: training, codecs, evaluation on LIBERO, LIBERO-MAX, LIBERO-PRO, LIBERO-Plus and RoboCasa</td><td><a href="https://github.com/yunbeiz/OraSim">github.com/yunbeiz/OraSim</a></td></tr>
+  <tr><td>LIBERO: full fine-tune (released model), a standard LeRobot <code>ora</code> policy</td><td><a href="https://huggingface.co/OraSim/ora_libero">OraSim/ora_libero</a></td></tr>
+  <tr><td>LIBERO: LoRA r32 adapter over <code>lerobot/ora</code></td><td><a href="https://huggingface.co/OraSim/ora_libero_lora">OraSim/ora_libero_lora</a></td></tr>
+  <tr><td>LIBERO: action codec, for further fine-tuning</td><td><a href="https://huggingface.co/OraSim/ora_libero_codec">OraSim/ora_libero_codec</a></td></tr>
+  <tr><td>RoboCasa: full fine-tune (released model)</td><td><a href="https://huggingface.co/OraSim/ora_robocasa">OraSim/ora_robocasa</a></td></tr>
+  <tr><td>RoboCasa: action codec, for further fine-tuning</td><td><a href="https://huggingface.co/OraSim/ora_robocasa_codec">OraSim/ora_robocasa_codec</a></td></tr>
+  <tr><td>Training curves of the LIBERO and RoboCasa runs</td><td><a href="https://wandb.ai/yunbei-zhang/OraSim">wandb.ai/yunbei-zhang/OraSim</a></td></tr>
 </table>
 <pre>from lerobot.policies.ora.modeling_ora import OraPolicy
-policy = OraPolicy.from_pretrained("OraSim/ora_libero")</pre>
+policy = OraPolicy.from_pretrained("OraSim/ora_libero")     # or "OraSim/ora_robocasa"</pre>
 
 <footer>
   <p>Ora is by <a href="https://ora-omni.github.io">Amazon FAR</a>; we used the LeRobot implementation
