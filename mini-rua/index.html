@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>mini-RUA: A Minimal Robot-Use Agent · Yunbei Zhang</title>
-<meta name="description" content="mini-RUA is a simple, universal harness for robot-use agents: one model, one conversation, a loop of 100 lines. It works with any vision model and any robot, and matches each model's default harness at 82% to 102% of the cost.">
+<meta name="description" content="mini-RUA is a simple, universal harness for robot-use agents: one model, one conversation, a loop of 100 lines. It works with any vision model and any robot, and matches each model's default harness at 82% to 101% of the cost.">
 <meta property="og:title" content="mini-RUA: A Minimal Robot-Use Agent">
 <meta property="og:description" content="A simple, universal harness for robot-use agents: one model, one conversation, a loop of 100 lines. Compared with Codex and Claude Code on seven benchmarks.">
 <meta property="og:image" content="https://yunbeizhang.github.io/mini-rua/assets/fig_headline.png">
@@ -87,7 +87,7 @@ footer{margin-top:60px; padding-top:18px; border-top:1px solid var(--line); font
 </div>
 <p class="dek">mini-RUA is a simple, universal harness for robot-use agents: one model, one conversation, and a loop of 100 lines.
 It works with any vision model and any robot, so different models can be compared inside the same harness. Against each model's
-default harness (Codex, Claude Code) it solves about as many episodes, for 82% to 102% of the cost.</p>
+default harness (Codex, Claude Code) it solves about as many episodes, for 82% to 101% of the cost.</p>
 
 <div class="card hero">
   <div class="head"><span class="title">At a glance</span><span class="label">Same model, same episodes</span></div>
@@ -95,13 +95,13 @@ default harness (Codex, Claude Code) it solves about as many episodes, for 82% t
     <div class="stat ac"><div class="k">lines of Python<br>in the loop</div><div class="v">100</div></div>
     <div class="stat"><div class="k">models run in<br>the same loop</div><div class="v">14</div></div>
     <div class="stat"><div class="k">comparisons ahead,<br>level, behind</div><div class="v">6<small>/</small>21<small>/</small>1</div></div>
-    <div class="stat"><div class="k">cost, share of the<br>default harness's</div><div class="v">82–102<small>%</small></div></div>
+    <div class="stat"><div class="k">cost, share of the<br>default harness's</div><div class="v">82–101<small>%</small></div></div>
   </div>
   <img src="assets/fig_headline.png" alt="LIBERO's test set: success rate against cost per episode on a log scale, each model in its default harness and in mini-RUA">
 </div>
 <p class="cap"><b>Figure 1.</b> LIBERO's test set: success rate against cost per episode (log scale). Each model is two circles, open in its
 default harness and blue in mini-RUA, on the same episodes. Up and to the left is better. GPT-6 Astra and Opus 5.5 solve more for
-less; the two newer models, which have run 400 of the 2,000 episodes, are level.</p>
+less. The two newer models solve as many as in their default harness, for 89% (GPT-6.2 Astra) and 101% (Opus 5.6) of its cost.</p>
 
 <h2 id="why">What it is for</h2>
 <p>A robot-use agent is a general-purpose model that looks at a robot's cameras and tells the robot what to do. Today each model
@@ -164,16 +164,16 @@ gave both the same robot adapter and ran them on the same episodes of seven benc
 <a href="https://github.com/sylvestf/LIBERO-plus">LIBERO-Plus</a>, <a href="https://github.com/Zxy-MLlab/LIBERO-PRO">LIBERO-PRO</a>,
 <a href="https://liberomax.github.io/">LIBERO-MAX</a>, <a href="https://robosuite.ai/">robosuite</a> with four different arms,
 <a href="https://robocasa.ai/">RoboCasa</a> and RoboTwin 2.0. For LIBERO we use its full test set, 2,000 episodes (40 tasks with 50
-initial states each), with GPT-6 Astra and Opus 5.5; the two newer models have run 400 of them (10 initial states per task). Figure 3 has every pair.</p>
+initial states each), with all four models. Figure 3 has every pair.</p>
 <div class="card"><img src="assets/fig_overview.png" alt="Seven panels, one per benchmark: success rate against cost per episode on a log scale, each model in its default harness and in mini-RUA"></div>
 <p class="cap"><b>Figure 3.</b> Every benchmark, one panel each, all with the same axes: success rate against cost per episode (log scale).
 Open circles are the default harness, blue circles are mini-RUA, as in Figure 1. n is the number of episodes.</p>
 <ul class="take">
   <li><b>It solves about as many episodes.</b> In 21 of the 28 pairs the difference is within the noise. mini-RUA is clearly ahead
     in 6 and clearly behind in 1 (Opus 5.5 on the robosuite arms).</li>
-  <li><b>It costs a little less with most models.</b> Over all of a model's benchmarks it costs 82% (GPT-6 Astra), 87% (Opus 5.5),
-    97% (GPT-6.2 Astra) and 102% (Opus 5.6) of the default harness. Pair by pair the range is 72% to 151%, and it is lower in 15 of
-    the 28: in 12 of 16 on LIBERO and its harder variants, in 3 of 12 on the other robots.</li>
+  <li><b>It costs a little less with most models.</b> Over all of a model's benchmarks it costs 82% (GPT-6 Astra), 87% (Opus 5.5), 90% (GPT-6.2 Astra) and 101% (Opus 5.6)
+    of the default harness. Pair by pair the range is 72% to 151%, and it is lower in 16 of
+    the 28: in 13 of 16 on LIBERO and its harder variants, in 3 of 12 on the other robots.</li>
   <li><b>It takes about as long, or longer.</b> The median time per episode is shorter in 6 of the 28 pairs.</li>
 </ul>
 <p>Each model over all of its benchmarks:</p>
@@ -183,15 +183,16 @@ the right. Grey is the default harness, blue is mini-RUA; the difference is writ
 <table class="rel">
   <tr><th>Model</th><th class="n">Episodes</th><th class="n">Solved, default</th><th class="n own">Solved, mini-RUA</th><th class="n">Difference, points</th><th class="n">Cost</th></tr>
   <tr><td>GPT-6 Astra</td><td class="n">2,562</td><td class="n">62.1%</td><td class="n own"><b>71.1%</b></td><td class="n">+9.0 (+7.0 to +10.9)</td><td class="n">82%</td></tr>
-  <tr><td>Opus 5.5</td><td class="n">2,562</td><td class="n">42.7%</td><td class="n own"><b>47.8%</b></td><td class="n">+5.1 (+2.8 to +7.3)</td><td class="n">87%</td></tr>
-  <tr><td>Opus 5.6</td><td class="n">962</td><td class="n">91.4%</td><td class="n own">91.4%</td><td class="n">0.0 (−1.9 to +1.9)</td><td class="n">102%</td></tr>
-  <tr><td>GPT-6.2 Astra</td><td class="n">962</td><td class="n"><b>75.2%</b></td><td class="n own last">72.8%</td><td class="n">−2.4 (−5.4 to +0.5)</td><td class="n">97%</td></tr>
+  <tr><td>Opus 5.5</td><td class="n">2,562</td><td class="n">42.7%</td><td class="n own"><b>47.8%</b></td><td class="n">+5.1 (+2.9 to +7.2)</td><td class="n">87%</td></tr>
+  <tr><td>Opus 5.6</td><td class="n">2,562</td><td class="n">92.3%</td><td class="n own"><b>92.7%</b></td><td class="n">+0.3 (−0.8 to +1.4)</td><td class="n">101%</td></tr>
+  <tr><td>GPT-6.2 Astra</td><td class="n">2,562</td><td class="n">77.0%</td><td class="n own last"><b>77.2%</b></td><td class="n">+0.2 (−1.6 to +2.0)</td><td class="n">90%</td></tr>
 </table>
 <p>The better success rate of each row is in bold. Brackets are 95% intervals; cost is a share of the default harness's. The picture is clearest with GPT-6 Astra: nine points more, for
-about four fifths of the money. With the two newest models the own agents are already very good. mini-RUA is level with Claude Code on
-Opus 5.6, and level or slightly behind Codex on GPT-6.2 Astra, where it is at or below Codex on all seven benchmarks. Opus 5.5
-needs a caveat: its lead comes from LIBERO, which is 2,000 of its episodes. With its seven benchmarks weighted equally the difference is −2.4 points (−6.6 to
-+1.9), and it is behind Claude Code on the three other robots, clearly so on the robosuite arms.</p>
+about four fifths of the money. With the two newest models the default harnesses are already very good, and mini-RUA is level with both:
++0.2 points with GPT-6.2 Astra for 90% of the cost, +0.3 with Opus 5.6 for 101%. One caveat holds for all four: LIBERO is 2,000 of each
+model's 2,562 episodes, so these numbers are mostly LIBERO's. With the seven benchmarks weighted equally the differences are
++10.9 (GPT-6 Astra), −2.5 (GPT-6.2 Astra), −2.4 (Opus 5.5) and −0.1 (Opus 5.6) points, only the first outside its interval,
+and Opus 5.5 is behind Claude Code on the three other robots, clearly so on the robosuite arms.</p>
 
 <h2 id="models">One harness, many models</h2>
 <p>Nothing in the loop belongs to one model, so the same harness can rank models. We ran fourteen of them through it on the same 40
@@ -264,7 +265,7 @@ The goal step adds 3.5 to 8.8 points with each of the four.</p>
   <tr><th>What</th><th>Where</th></tr>
   <tr><td>Code: the loop, model and robot adapters, benchmark runners (MIT licence)</td><td><a href="https://github.com/yunbeiz/mini-RUA">github.com/yunbeiz/mini-RUA</a></td></tr>
   <tr><td>All 28 pairs, and a table of fourteen models</td><td><a href="https://github.com/yunbeiz/mini-RUA/blob/main/docs/release-results.md">docs/release-results.md</a></td></tr>
-  <tr><td>Every episode behind the figures (14,161 rows)</td><td><a href="https://github.com/yunbeiz/mini-RUA/blob/main/results/release_setting_episodes.csv">results/release_setting_episodes.csv</a></td></tr>
+  <tr><td>Every episode behind the figures (20,561 rows)</td><td><a href="https://github.com/yunbeiz/mini-RUA/blob/main/results/release_setting_episodes.csv">results/release_setting_episodes.csv</a></td></tr>
 </table>
 <pre>pip install -e .
 minirua demo                                  # a toy world and a scripted model: no key, no simulator
