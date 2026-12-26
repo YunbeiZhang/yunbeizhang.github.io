@@ -106,7 +106,7 @@ h1{font-family:var(--serif); font-weight:400; font-size:40px; line-height:1.1; l
         <h2><a href="../mini-rua/">mini-RUA: A Minimal Robot-Use Agent</a></h2>
         <p>A simple, universal harness for robot-use agents: one model, one conversation, and a loop of 100 lines, for any vision model
           and any robot. Against each model's default harness (Codex, Claude Code) it solves about as many episodes, for 82% to 101% of the cost.</p>
-        <div class="links"><a href="../mini-rua/">Read</a><a href="https://github.com/yunbeiz/mini-RUA">Code</a><span class="views" data-views="https://yunbeizhang.github.io/mini-rua/" title="Views of this post" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.2 8S3.7 3.4 8 3.4 14.8 8 14.8 8 12.3 12.6 8 12.6 1.2 8 1.2 8Z"/><circle cx="8" cy="8" r="2.1"/></svg><b></b>&nbsp;views</span></div>
+        <div class="links"><a href="../mini-rua/">Read</a><a href="https://github.com/yunbeiz/mini-RUA">Code</a><span class="views" data-views="https://yunbeizhang.github.io/mini-rua/" title="Views of this post" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.2 8S3.7 3.4 8 3.4 14.8 8 14.8 8 12.3 12.6 8 12.6 1.2 8 1.2 8Z"/><circle cx="8" cy="8" r="2.1"/></svg><b></b><span class="u">views</span></span></div>
       </div>
     </li>
     <li class="post">
@@ -138,7 +138,7 @@ const $ = s => document.querySelector(s);
 document.querySelectorAll(".views[data-views]").forEach(el => {
   fetch("https://events.vercount.one/api/v2/log?url=" + encodeURIComponent(el.dataset.views))
     .then(r => r.ok ? r.json() : Promise.reject())
-    .then(d => { const n = d && d.data ? +d.data.page_pv : 0; if (n > 0) { el.querySelector("b").textContent = n.toLocaleString("en-US"); el.hidden = false; } })
+    .then(d => { const n = d && d.data ? +d.data.page_pv : 0; if (n > 0) { el.querySelector("b").textContent = n.toLocaleString("en-US"); el.querySelector(".u").textContent = n === 1 ? "view" : "views"; el.hidden = false; } })
     .catch(() => {});
 });
 /* Theme: Auto (follows the system) → Light → Dark → Auto */
