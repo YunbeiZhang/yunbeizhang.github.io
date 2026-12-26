@@ -60,6 +60,10 @@ table{border-collapse:collapse; width:100%; font-size:14.5px; margin:6px 0 20px}
 th,td{padding:8px 10px; border-bottom:1px solid var(--line); text-align:left}
 th{font-weight:600; color:var(--sub); font-size:13px}
 td.n,th.n{text-align:right; font-family:var(--mono); font-size:13.5px}
+table.rel .own{background:#eef4fc; border-left:1.5px solid var(--ac); border-right:1.5px solid var(--ac)}
+table.rel th.own{border-top:1.5px solid var(--ac); color:var(--ac)}
+table.rel td.own.last{border-bottom:1.5px solid var(--ac)}
+table.rel td b{font-weight:700; color:var(--fg)}
 pre{background:#f7f7f6; border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow-x:auto; font:13px/1.6 var(--mono)}
 footer{margin-top:60px; padding-top:18px; border-top:1px solid var(--line); font-size:14px; color:var(--sub)}
 @media (max-width:700px){h1{font-size:34px} .stats{grid-template-columns:repeat(2,1fr)} .card{padding:16px}}
@@ -93,9 +97,9 @@ default harness (Codex, Claude Code) it solves about as many episodes, for 82% t
     <div class="stat"><div class="k">comparisons ahead,<br>level, behind</div><div class="v">6<small>/</small>21<small>/</small>1</div></div>
     <div class="stat"><div class="k">cost, share of the<br>default harness's</div><div class="v">82–102<small>%</small></div></div>
   </div>
-  <img src="assets/fig_headline.png" alt="LIBERO's test set: cost per episode against success rate, each model in its default harness and in mini-RUA">
+  <img src="assets/fig_headline.png" alt="LIBERO's test set: success rate against cost per episode on a log scale, each model in its default harness and in mini-RUA">
 </div>
-<p class="cap"><b>Figure 1.</b> LIBERO's test set: cost per episode across, success rate up. Each model is two circles, open in its
+<p class="cap"><b>Figure 1.</b> LIBERO's test set: success rate against cost per episode (log scale). Each model is two circles, open in its
 default harness and blue in mini-RUA, on the same episodes. Up and to the left is better. GPT-6 Astra and Opus 5.5 solve more for
 less; the two newer models, which have run 400 of the 2,000 episodes, are level.</p>
 
@@ -161,8 +165,8 @@ gave both the same robot adapter and ran them on the same episodes of seven benc
 <a href="https://liberomax.github.io/">LIBERO-MAX</a>, <a href="https://robosuite.ai/">robosuite</a> with four different arms,
 <a href="https://robocasa.ai/">RoboCasa</a> and RoboTwin 2.0. For LIBERO we use its full test set, 2,000 episodes (40 tasks with 50
 initial states each), with GPT-6 Astra and Opus 5.5; the two newer models have run 400 of them (10 initial states per task). Figure 3 has every pair.</p>
-<div class="card"><img src="assets/fig_overview.png" alt="Seven panels, one per benchmark: cost per episode against success rate, each model in its default harness and in mini-RUA"></div>
-<p class="cap"><b>Figure 3.</b> Every benchmark, one panel each, all on the same scale: cost per episode across, success rate up.
+<div class="card"><img src="assets/fig_overview.png" alt="Seven panels, one per benchmark: success rate against cost per episode on a log scale, each model in its default harness and in mini-RUA"></div>
+<p class="cap"><b>Figure 3.</b> Every benchmark, one panel each, all with the same axes: success rate against cost per episode (log scale).
 Open circles are the default harness, blue circles are mini-RUA, as in Figure 1. n is the number of episodes.</p>
 <ul class="take">
   <li><b>It solves about as many episodes.</b> In 21 of the 28 pairs the difference is within the noise. mini-RUA is clearly ahead
@@ -172,15 +176,18 @@ Open circles are the default harness, blue circles are mini-RUA, as in Figure 1.
     the 28: in 12 of 16 on LIBERO and its harder variants, in 3 of 12 on the other robots.</li>
   <li><b>It takes about as long, or longer.</b> The median time per episode is shorter in 6 of the 28 pairs.</li>
 </ul>
-<p>Pooled over all of a model's benchmarks:</p>
-<table>
-  <tr><th>Model</th><th class="n">Episodes</th><th class="n">Solved, mini-RUA</th><th class="n">Solved, default</th><th class="n">Difference, points</th><th class="n">Cost</th></tr>
-  <tr><td>GPT-6 Astra</td><td class="n">2,562</td><td class="n">71.1%</td><td class="n">62.1%</td><td class="n">+9.0 (+7.0 to +10.9)</td><td class="n">82%</td></tr>
-  <tr><td>Opus 5.5</td><td class="n">2,562</td><td class="n">47.8%</td><td class="n">42.7%</td><td class="n">+5.1 (+2.8 to +7.3)</td><td class="n">87%</td></tr>
-  <tr><td>Opus 5.6</td><td class="n">962</td><td class="n">91.4%</td><td class="n">91.4%</td><td class="n">0.0 (−1.9 to +1.9)</td><td class="n">102%</td></tr>
-  <tr><td>GPT-6.2 Astra</td><td class="n">962</td><td class="n">72.8%</td><td class="n">75.2%</td><td class="n">−2.4 (−5.4 to +0.5)</td><td class="n">97%</td></tr>
+<p>Each model over all of its benchmarks:</p>
+<div class="card"><img src="assets/fig_pooled.png" alt="Per model, over all of its benchmarks: success rate and cost per episode, the default harness beside mini-RUA"></div>
+<p class="cap"><b>Figure 4.</b> Each model over every episode it ran in both harnesses: success rate on the left, cost per episode on
+the right. Grey is the default harness, blue is mini-RUA; the difference is written above each pair.</p>
+<table class="rel">
+  <tr><th>Model</th><th class="n">Episodes</th><th class="n">Solved, default</th><th class="n own">Solved, mini-RUA</th><th class="n">Difference, points</th><th class="n">Cost</th></tr>
+  <tr><td>GPT-6 Astra</td><td class="n">2,562</td><td class="n">62.1%</td><td class="n own"><b>71.1%</b></td><td class="n">+9.0 (+7.0 to +10.9)</td><td class="n">82%</td></tr>
+  <tr><td>Opus 5.5</td><td class="n">2,562</td><td class="n">42.7%</td><td class="n own"><b>47.8%</b></td><td class="n">+5.1 (+2.8 to +7.3)</td><td class="n">87%</td></tr>
+  <tr><td>Opus 5.6</td><td class="n">962</td><td class="n">91.4%</td><td class="n own">91.4%</td><td class="n">0.0 (−1.9 to +1.9)</td><td class="n">102%</td></tr>
+  <tr><td>GPT-6.2 Astra</td><td class="n">962</td><td class="n"><b>75.2%</b></td><td class="n own last">72.8%</td><td class="n">−2.4 (−5.4 to +0.5)</td><td class="n">97%</td></tr>
 </table>
-<p>Brackets are 95% intervals; cost is a share of the default harness's. The picture is clearest with GPT-6 Astra: nine points more, for
+<p>The better success rate of each row is in bold. Brackets are 95% intervals; cost is a share of the default harness's. The picture is clearest with GPT-6 Astra: nine points more, for
 about four fifths of the money. With the two newest models the own agents are already very good. mini-RUA is level with Claude Code on
 Opus 5.6, and level or slightly behind Codex on GPT-6.2 Astra, where it is at or below Codex on all seven benchmarks. Opus 5.5
 needs a caveat: its lead comes from LIBERO, which is 2,000 of its episodes. With its seven benchmarks weighted equally the difference is −2.4 points (−6.6 to
@@ -214,13 +221,13 @@ Anthropic, Gemini, Amazon Bedrock and LiteLLM; every run in this post went throu
 
 <h2 id="parts">What each part adds</h2>
 <div class="card"><img src="assets/fig_components.png" alt="GPT-6 Astra on 400 LIBERO episodes: success rate, cost and median time for Codex and for mini-RUA with one part added per row"></div>
-<p class="cap"><b>Figure 4.</b> One model, GPT-6 Astra, on 400 LIBERO episodes. The first row is the model in Codex, its default harness; each later
+<p class="cap"><b>Figure 5.</b> One model, GPT-6 Astra, on 400 LIBERO episodes. The first row is the model in Codex, its default harness; each later
 row adds one part to mini-RUA. Success rate is blue (higher is better); cost is red and time is green (lower is better). Lines are 95%
 intervals.</p>
 <p>The loop alone is cheap and fast, but it solves 54.5% where Codex solves 64.8%. The finish check and the goal step add about six
 points each. Keeping the images of more turns in the conversation brings the released setting to 69.2%, for 89% of Codex's cost. The
 price is time: a median of 137 seconds an episode against 105.</p>
-<p>Figure 4 uses 400 of LIBERO's 2,000 test episodes, the first ten initial states of every task: each setting had to be run
+<p>Figure 5 uses 400 of LIBERO's 2,000 test episodes, the first ten initial states of every task: each setting had to be run
 on the same episodes, and these are the ones we looked at while choosing the parts. On the other 1,600 episodes, which we ran only
 after the setting was fixed, the released setting solves 72.1% and Codex 63.3%.</p>
 <p>Models differ in what they need. GPT-6 Astra says finish too early: without the finish check it drops from 69.2% to 57.2%. With
@@ -249,7 +256,7 @@ The goal step adds 3.5 to 8.8 points with each of the four.</p>
   <li><b>Most additions did not pay.</b> We also tried a memory of lessons carried from one episode to the next, and extra rules
     in the prompt such as "never grasp where you have not looked" and "say what you see first". The memory helped on the kind of
     episode it was written on and hurt elsewhere; the rules did nothing or hurt. We took them out. Each part that stayed had to
-    earn its place in Figure 4.</li>
+    earn its place in Figure 5.</li>
 </ul>
 
 <h2 id="code">Code and data</h2>
