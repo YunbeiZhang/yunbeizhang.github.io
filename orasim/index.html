@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>OraSim: Fine-tuning Ora for Simulation Benchmarks · Yunbei Zhang</title>
-<meta name="description" content="We fine-tune Amazon FAR's 9B real-time robot model Ora on simulation benchmarks and release the checkpoints. 96.5% on LIBERO, 79.6% on LIBERO-Plus, 52.9% on LIBERO-MAX, 48.4% on RoboCasa.">
+<meta name="description" content="We fine-tune Amazon FAR's 9B real-time robot model Ora on simulation benchmarks and release the checkpoints. 96.5% on LIBERO, 79.6% on LIBERO-Plus, 52.9% on LIBERO-MAX, 48.4% on RoboCasa, 54.4% on RoboTwin 2.0.">
 <meta property="og:title" content="OraSim: Fine-tuning Ora for Simulation Benchmarks">
-<meta property="og:description" content="Ora reaches 96.5% on LIBERO after fine-tuning, but 52.9% on LIBERO-MAX, where the scene changes during the task, and 48.4% on RoboCasa's kitchen tasks, level with other policies that predict only actions.">
+<meta property="og:description" content="Ora reaches 96.5% on LIBERO after fine-tuning, but 52.9% on LIBERO-MAX, where the scene changes during the task, and 48.4% on RoboCasa's kitchen tasks. On RoboTwin 2.0's two-arm tasks it reaches 54.4%; keeping Ora's own action space there made it much worse.">
 <meta property="og:image" content="https://yunbeizhang.github.io/orasim/assets/fig_overview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -82,11 +82,11 @@ footer{margin-top:60px; padding-top:18px; border-top:1px solid var(--line); font
 <div class="layout">
 <aside class="side"><nav id="toc">
   <span class="h">Contents</span>
-  <a href="#why">Why Ora</a><a href="#method">How we fine-tuned</a><a href="#features">Ora's features on LIBERO</a><a href="#libero">Results on LIBERO</a><a href="#robust">Perturbed scenes</a><a href="#max">When the world changes</a><a href="#robocasa">RoboCasa</a><a href="#tried">What we tried on RoboCasa</a><a href="#compute">Compute</a><a href="#takeaways">Takeaways</a><a href="#resources">Code and models</a>
+  <a href="#why">Why Ora</a><a href="#method">How we fine-tuned</a><a href="#features">Ora's features on LIBERO</a><a href="#libero">Results on LIBERO</a><a href="#robust">Perturbed scenes</a><a href="#max">When the world changes</a><a href="#robocasa">RoboCasa</a><a href="#tried">What we tried on RoboCasa</a><a href="#robotwin">RoboTwin 2.0</a><a href="#tried-robotwin">What we tried on RoboTwin</a><a href="#compute">Compute</a><a href="#takeaways">Takeaways</a><a href="#resources">Code and models</a>
 </nav></aside>
 <main>
 <div class="crumb"><a href="https://yunbeizhang.github.io/blog/">Blog</a> › OraSim</div>
-<div class="date">Dec 22, 2026</div>
+<div class="date">Dec 22, 2026 · updated Dec 27 with RoboTwin 2.0</div>
 <h1>OraSim: Fine-tuning Ora for Simulation Benchmarks</h1>
 <div class="authors"><a href="https://yunbeizhang.github.io/">Yunbei Zhang</a>, Haiyang Wang</div>
 <div class="chips">
@@ -97,7 +97,8 @@ footer{margin-top:60px; padding-top:18px; border-top:1px solid var(--line); font
 <p class="dek">Ora is Amazon FAR's 9B real-time robot model. We fine-tune it on simulation benchmarks and release the checkpoints.
 It reaches 96.5% on LIBERO and 79.6% on LIBERO-Plus, but 52.9% on LIBERO-MAX, where the scene changes during the task, and it
 almost never succeeds when two objects swap places. On RoboCasa's 24 kitchen tasks it reaches 48.4%, level with other policies
-that predict only actions.</p>
+that predict only actions. On RoboTwin 2.0's 50 two-arm tasks it reaches 54.4% in randomized scenes, and fine-tuning it in Ora's own
+action space, which its pretraining should favour, made it much worse.</p>
 
 <div class="card hero">
   <div class="head"><span class="title">OraSim / ora_libero</span><span class="label">Success rate, %</span></div>
@@ -120,7 +121,7 @@ that predict only actions.</p>
 <p><a href="https://github.com/amazon-far/Ora">Ora</a> is built differently from most vision-language-action models: it keeps a whole
 episode in one conversation (up to 1M tokens), decides when to reason and when to act, and controls a bimanual robot at 30 Hz. Its release
 targets one robot and reports no benchmark scores. We wanted to know how such a model does on standard simulation benchmarks once
-fine-tuned, and which of its features survive. We have released checkpoints for LIBERO and RoboCasa so far; RoboTwin 2.0 is next.</p>
+fine-tuned, and which of its features survive. We have released checkpoints for LIBERO and RoboCasa, and report RoboTwin 2.0 below; its checkpoint follows shortly.</p>
 
 <h2 id="method">How we fine-tuned</h2>
 <p><b>A codec for one arm.</b> Ora writes actions through a learned codec that turns a chunk of actions into a few tokens. Its codec
@@ -289,18 +290,65 @@ stopped early cover fewer episodes, all 24 tasks each.</p>
 whichever model it starts from. Going further would take a different training target, such as future frames and values as in
 Cosmos Policy, or 3D input, rather than more of the same training.</p>
 
+<h2 id="robotwin">RoboTwin 2.0: two arms</h2>
+<p><a href="https://robotwin-platform.github.io">RoboTwin 2.0</a> has 50 tasks for a pair of arms (the simulated aloha-agilex robot:
+two 6-joint arms with parallel grippers) seen by a head camera and a camera on each wrist. Of our three benchmarks it is the closest
+to Ora's own robot, a two-arm station with the same three views. We train on
+<a href="https://huggingface.co/datasets/lerobot/robotwin_unified">lerobot/robotwin_unified</a>: for every task 50 demonstrations in
+clean scenes and 500 in randomized ones (clutter, new textures and lighting), 27,500 demonstrations and 6.1M frames in all. We test as
+RoboTwin's own evaluation does: seeds its scripted expert can solve, instructions the model has not seen and the official step limits,
+in clean and in randomized scenes.</p>
+<p>The recipe is again LIBERO's, with RoboTwin's own 14 joint targets as actions (each arm's six joints, relative to the current state,
+and its gripper) and a codec that writes 5 of them in 10 tokens. The full fine-tune runs for 15,000 steps at batch 384, about one pass
+over the data. In randomized scenes it succeeds in <b>54.4%</b> of 2,256 episodes (95% interval 52.4 to 56.5%, all 50 tasks, 31 to 48
+episodes each). In the clean scenes we have run so far it succeeds in 55.6% of 180; a run of 1,000 more clean episodes is under way
+and will update this number. Ora as released solves 1 of 100 episodes (Figure 11).</p>
+<div class="card"><img src="assets/fig_robotwin_steps.svg" alt="RoboTwin success against training steps for full fine-tunes and LoRA, in joint space and in Ora's native action space"></div>
+<p class="cap"><b>Figure 11.</b> RoboTwin success against training steps, every point on the same 100 episodes (all 50 tasks, one clean
+and one randomized scene each), with 95% intervals. Orange: our recipe with joint-target actions (full fine-tune, the released model at
+15,000 steps; dashed, a LoRA adapter). Grey: the same with Ora's own end-effector actions and its released codec. The cross is Ora
+without fine-tuning.</p>
+
+<h2 id="tried-robotwin">What we tried on RoboTwin</h2>
+<p>RoboTwin is where Ora's pretraining should help most, so besides the run above we tried three other things. Each comparison is on
+the same episodes for both sides.</p>
+<ul class="take">
+  <li><b>Ora's own action space does not transfer.</b> Ora acts in end-effector poses: for each arm a position, a 6-D rotation and
+    the gripper, five steps per chunk, written by the codec it was pretrained with. Keeping that contract should let a fine-tune reuse
+    what Ora already knows about acting. We computed the grippers' poses from the recorded joints and turn the model's poses back into
+    joint targets by inverse kinematics (our kinematics matches the simulator's own gripper position to within 5 µm). The codec is not
+    the problem: replayed through Ora's released codec, 96 of 100 demonstrations still succeed, against 92 with the recorded actions
+    and 84 through our joint codec. Yet the full fine-tune in this space stays at 9 to 14% from step 2,000 to 10,000, while the
+    joint-space run climbs from 28 to 53% on the same 100 episodes; at step 10,000 against our released model, 4 episodes succeed only
+    with the native one and 45 only with ours. A LoRA adapter shows the same (6% against 12% at step 2,000). Before any training the
+    released model predicts only about 4% of the action tokens of RoboTwin's demonstrations, so there was no head start to keep: what
+    Ora learned on its own robot and cameras does not carry over to these arms and views, and poses seem harder to learn here than the
+    joint targets the demonstrations were recorded in.</li>
+  <li><b>Training twice as long does not help.</b> A second run with its schedule stretched to 30,000 steps (about two passes over the
+    data) scores 59.5% at step 20,000 against 56.5% for the released model on the same 595 randomized episodes; 107 episodes succeed
+    only with the longer run and 89 only with the released one, which is within noise (p = 0.23).</li>
+  <li><b>LoRA falls behind again.</b> A rank-32 adapter trained for 20,000 steps reaches 38.8% (361 clean and randomized episodes), and
+    it trails the full fine-tune at every step we compared: 12% against 28% at step 2,000 and 16% against 38% at step 4,000.</li>
+</ul>
+<p>Ora as released, run in its own action space with its own inference (one sample at temperature 0.05, and the one-chunk delay it was
+trained for), solves 1 of 100 episodes, as it solved none on LIBERO. On a new robot and new cameras, its pretrained actions are a
+starting point to replace, not one to keep.</p>
+
 <h2 id="compute">Compute</h2>
 <table>
-  <tr><th></th><th>LIBERO (<code>ora_libero</code>)</th><th>RoboCasa (<code>ora_robocasa</code>)</th></tr>
-  <tr><td>Training data</td><td>1,693 demonstrations, 273,465 frames</td><td>24 tasks × about 50 demonstrations, 306,204 frames</td></tr>
-  <tr><td>Training</td><td>full fine-tune, 6,000 steps at batch 448</td><td>full fine-tune, 8,000 steps at batch 512</td></tr>
-  <tr><td>GPUs</td><td>7 × A800 (80 GB)</td><td>8 × B200</td></tr>
-  <tr><td>Training time</td><td>about 13 hours</td><td>11 h 20 min</td></tr>
-  <tr><td>Evaluation</td><td>2,000 episodes, a little over an hour on the same 7 GPUs</td><td>3,600 episodes, about 7 hours on the same 8 GPUs</td></tr>
+  <tr><th></th><th>LIBERO (<code>ora_libero</code>)</th><th>RoboCasa (<code>ora_robocasa</code>)</th><th>RoboTwin 2.0</th></tr>
+  <tr><td>Training data</td><td>1,693 demonstrations, 273,465 frames</td><td>24 tasks × about 50 demonstrations, 306,204 frames</td><td>50 tasks × 550 demonstrations, 6.1M frames</td></tr>
+  <tr><td>Training</td><td>full fine-tune, 6,000 steps at batch 448</td><td>full fine-tune, 8,000 steps at batch 512</td><td>full fine-tune, 15,000 steps at batch 384</td></tr>
+  <tr><td>GPUs</td><td>7 × A800 (80 GB)</td><td>8 × B200</td><td>8 × B200</td></tr>
+  <tr><td>Training time</td><td>about 13 hours</td><td>11 h 20 min</td><td>about 18 hours; 48 more for the two runs that did not help</td></tr>
+  <tr><td>Evaluation</td><td>2,000 episodes, a little over an hour on the same 7 GPUs</td><td>3,600 episodes, about 7 hours on the same 8 GPUs</td><td>more than 5,000 episodes over all runs, roughly 110 an hour on 14 A100s (40 GB)</td></tr>
 </table>
 <p>Both full fine-tunes shard the model over the GPUs (FSDP2) and need 80 GB-class cards; on the B200s training used about 38 GB per GPU
 at a batch of 64 per GPU. Evaluation fits on 40 GB A100s: each GPU runs one policy server (about 19 GB) shared by a few simulators.
-For comparison, Cosmos Policy trains its RoboCasa model for 45,000 steps at batch 800 on 32 H100s, 48 hours in total.</p>
+For comparison, Cosmos Policy trains its RoboCasa model for 45,000 steps at batch 800 on 32 H100s, 48 hours in total.
+RoboTwin is the most expensive of the three: besides the released run, the longer run took about 30 hours and the run in Ora's action
+space 18 hours on the same 8 B200s, and the two LoRA runs about 45 hours on 7 A100s. Its simulator is also slow, about 25 minutes of wall
+time per episode for each of the 21 simulator processes on a machine.</p>
 
 <h2 id="takeaways">Takeaways</h2>
 <ul class="take">
@@ -316,16 +364,19 @@ For comparison, Cosmos Policy trains its RoboCasa model for 45,000 steps at batc
     the policies well above it also predict future frames or take 3D input.</li>
   <li><b>How the samples are combined matters as much as training.</b> On RoboCasa, acting on the newest chunk alone instead of the average
     of all chunks costs 15 points; on LIBERO, averaging 8 samples instead of drawing one added about 9.</li>
+  <li><b>On RoboTwin, Ora's pretrained actions do not carry over.</b> Its own codec replays the demonstrations well (96 of 100), but a
+    fine-tune that keeps its action space stays near 12%, while the same recipe on joint targets reaches 53% on the same episodes and
+    54.4% over 2,256 randomized ones. Zero-shot, Ora solves 1 in 100.</li>
 </ul>
 
 <div class="card" style="background:#fbf7f3;border-color:#f1e2d6;padding:16px 20px;margin-top:30px">
-  <b>Coming soon.</b> An OraSim checkpoint for RoboTwin 2.0, which is training and being evaluated now.
+  <b>Coming soon.</b> The RoboTwin 2.0 checkpoint (<code>OraSim/ora_robotwin</code>) and the full clean-scene evaluation.
 </div>
 
 <h2 id="resources">Code, models and curves</h2>
 <table>
   <tr><th>What</th><th>Where</th></tr>
-  <tr><td>Code: training, codecs, evaluation on LIBERO, LIBERO-MAX, LIBERO-PRO, LIBERO-Plus and RoboCasa</td><td><a href="https://github.com/yunbeiz/OraSim">github.com/yunbeiz/OraSim</a></td></tr>
+  <tr><td>Code: training, codecs, evaluation on LIBERO, LIBERO-MAX, LIBERO-PRO, LIBERO-Plus, RoboCasa and RoboTwin 2.0</td><td><a href="https://github.com/yunbeiz/OraSim">github.com/yunbeiz/OraSim</a></td></tr>
   <tr><td>LIBERO: full fine-tune (released model), a standard LeRobot <code>ora</code> policy</td><td><a href="https://huggingface.co/OraSim/ora_libero">OraSim/ora_libero</a></td></tr>
   <tr><td>LIBERO: LoRA r32 adapter over <code>lerobot/ora</code></td><td><a href="https://huggingface.co/OraSim/ora_libero_lora">OraSim/ora_libero_lora</a></td></tr>
   <tr><td>LIBERO: action codec, for further fine-tuning</td><td><a href="https://huggingface.co/OraSim/ora_libero_codec">OraSim/ora_libero_codec</a></td></tr>
