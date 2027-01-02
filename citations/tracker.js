@@ -661,16 +661,51 @@ function renderMain(animate) {
 
 /* ------------------------------------------------------------ year chart */
 
+/**
+ * One paper's citations per year, worked out from the checks: Scholar's own
+ * per-year counts where an earlier version saved them ("yearly"), then each later
+ * check's gain, counted in the Pacific year of that check. Scholar files a citation
+ * under the citing paper's year, so near New Year the two can differ by one or two.
+ * A drop (Scholar merging or removing a citation) comes off the latest years first.
+ */
+function paperYears(id) {
+  const paper = D.papers[id] || {};
+  const years = {};
+  for (const [y, v] of Object.entries(paper.yearly || {})) if (isInt(v) && v > 0) years[y] = v;
+  const baseAt = Object.keys(years).length && paper.yearly_at ? Date.parse(paper.yearly_at) : null;
+  let prev = baseAt === null ? 0 : null, lastAt = baseAt;
+  for (const c of D.paperCaps) {
+    const count = isInt(c.counts[id]) ? c.counts[id] : 0;
+    if (baseAt !== null && c.time <= baseAt) { prev = count; continue; }
+    if (prev === null) prev = Object.values(years).reduce((a, b) => a + b, 0);
+    let delta = count - prev;
+    prev = count;
+    lastAt = c.time;
+    if (!delta) continue;
+    const year = F.year.format(c.time);
+    if (delta > 0) { years[year] = (years[year] || 0) + delta; continue; }
+    for (const y of Object.keys(years).filter(k => Number(k) <= Number(year)).sort((a, b) => b - a)) {
+      const take = Math.min(-delta, years[y]);
+      years[y] -= take;
+      delta += take;
+      if (!years[y]) delete years[y];
+      if (!delta) break;
+    }
+  }
+  return { yearly: Object.keys(years).length ? years : null, at: lastAt };
+}
+
 function renderYears(animate) {
   const target = $("years-plot");
-  const paper = S.paper ? D.papers[S.paper] : null;
-  const yearly = paper ? paper.yearly : D.yearly;
-  const savedAt = paper ? (paper.yearly_at ? Date.parse(paper.yearly_at) : null) : D.yearlyAt;
+  const paper = S.paper ? D.papers[S.paper] || {} : null;
+  const own = paper ? paperYears(S.paper) : null;
+  const yearly = paper ? own.yearly : D.yearly;
+  const savedAt = paper ? own.at : D.yearlyAt;
   $("years-aside").textContent = paper ? shortTitle(paper.title || S.paper) : "";
   const entries = yearly ? Object.entries(yearly).map(([y, v]) => [Number(y), v])
     .filter(([y, v]) => y > 1900 && isInt(v)).sort((a, b) => a[0] - b[0]) : [];
   if (!entries.length) {
-    emptyPlot(target, paper ? "Not saved for this paper yet." : "Saved with the next check.");
+    emptyPlot(target, paper ? "No citations for this paper yet." : "Saved with the next check.");
     return;
   }
   const f = frame(target, 240);

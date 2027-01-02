@@ -9,9 +9,9 @@ and every paper's citation count. Each run:
 * appends a snapshot to the history file (--history; the workflow keeps it in a
   private repository), one line per capture.
 
-With --paper-years it also saves each paper's citations per year from Scholar's
-article page. That costs one extra SerpAPI search per cited paper, so the
-workflow does it once a month or when run by hand.
+Per-paper citations per year are not fetched: the citation page works them out
+from the snapshots, starting from the per-year counts an earlier version saved
+for each paper (kept in the history file as "yearly").
 """
 
 import argparse
@@ -136,19 +136,6 @@ def read_articles(page, get_page, author_id, total):
     raise CaptureError("pagination did not finish")
 
 
-def read_paper_years(get_citation, keys, author_id):
-    found = {}
-    for key in keys:
-        try:
-            page = check_page(get_citation(key), author_id)
-            table = ((page.get("citation") or {}).get("total_citations") or {}).get("table") or []
-            found[key] = {str(int(row["year"])): as_count(row.get("citations")) for row in table}
-        except (CaptureError, OSError, KeyError, TypeError, ValueError) as error:
-            detail = str(error) if isinstance(error, CaptureError) else type(error).__name__
-            warn(f"yearly counts for {key} were skipped: {detail}")
-    return found
-
-
 def load_history(path):
     if not path.exists():
         return {"schema_version": 1, "papers": {}, "snapshots": []}
@@ -161,7 +148,7 @@ def load_history(path):
     return history
 
 
-def record(history, at, author_id, totals, yearly, papers, counts, paper_years):
+def record(history, at, author_id, totals, yearly, papers, counts):
     snapshots = history["snapshots"]
     if any(snapshot["at"] == at for snapshot in snapshots):
         raise CaptureError("a capture at this time already exists")
@@ -176,9 +163,6 @@ def record(history, at, author_id, totals, yearly, papers, counts, paper_years):
         else:
             for field, value in info.items():
                 entry.setdefault(field, value)
-    for key, years in paper_years.items():
-        entry = history["papers"].setdefault(key, {})
-        entry["yearly"], entry["yearly_at"] = years, at
 
     if yearly and at >= history.get("yearly_at", ""):
         history["yearly"], history["yearly_at"] = yearly, at
@@ -216,10 +200,11 @@ def save_text(path, text):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--paper-years", action="store_true",
-                        help="also save each paper's citations per year (one search per paper)")
     parser.add_argument("--fresh", action="store_true",
                         help="skip SerpAPI's one-hour cache (for runs started by hand)")
+    # The workflow's monthly run still passes --paper-years; per-paper searches are
+    # gone, so it is accepted and ignored (that run is an ordinary check).
+    parser.add_argument("--paper-years", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--from-json", type=Path, nargs="+", metavar="PAGE",
                         help="import saved SerpAPI author response pages instead of making requests")
     parser.add_argument("--at", help="capture time for --from-json, as an ISO time with offset")
@@ -235,8 +220,6 @@ def main():
         if args.from_json:
             if not args.at:
                 raise CaptureError("--at is required with --from-json")
-            if args.paper_years:
-                raise CaptureError("--paper-years needs live requests")
             pages = iter([json.loads(path.read_text(encoding="utf-8")) for path in args.from_json])
 
             def get_page(start):
@@ -259,16 +242,10 @@ def main():
 
         totals, yearly, papers, counts = read_profile(
             check_page(get_page(0), author_id), get_page, author_id)
-        paper_years = {}
-        if args.paper_years and counts:
-            paper_years = read_paper_years(
-                lambda paper: search(key, author_id=author_id, view_op="view_citation",
-                                     citation_id=f"{author_id}:{paper}", **fresh),
-                sorted(paper for paper, n in counts.items() if n), author_id)
 
         history_path = args.history or args.output_dir / "scholar-history.json"
         history = load_history(history_path)
-        is_newest = record(history, at, author_id, totals, yearly, papers, counts, paper_years)
+        is_newest = record(history, at, author_id, totals, yearly, papers, counts)
         save_text(history_path, history_text(history))
         if is_newest:
             save_text(args.output_dir / "scholar.json", json.dumps(
@@ -281,8 +258,7 @@ def main():
         return 1
 
     papers_note = f"{len(counts)} papers" if counts is not None else "totals only"
-    years_note = f", per-year counts for {len(paper_years)} papers" if paper_years else ""
-    print(f"Recorded {at}: {totals['citations']} citations, {papers_note}{years_note}.")
+    print(f"Recorded {at}: {totals['citations']} citations, {papers_note}.")
     return 0
 
 
